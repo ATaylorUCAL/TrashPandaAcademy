@@ -98,13 +98,12 @@ export function play(s, practice, outfit) {
     <img class="coach-q" src="${A}question.png" alt="">
     <div class="bubble coach-bubble">
       <h1 id="item-title" tabindex="-1">${q.title}!<br><span>Where does it go?</span></h1>
-      <p>${q.description}</p>
     </div>
   </div>
   ${picture('table.png', '', 'table')}
   <div class="item-station">
     <button class="draggable-item" id="sorting-item" aria-label="Pick up ${q.title}. Drag to a bin or tap a bin below." aria-describedby="drag-instructions"><img src="${q.asset}" alt="${q.title}" draggable="false"></button>
-    <span class="pickup-label" id="drag-instructions">Drag me to a bin!</span>
+    <span class="pickup-label" id="drag-instructions">${q.description}</span>
   </div>
   <div class="bins" role="group" aria-label="Drop the item into a bin">
     ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
@@ -117,12 +116,12 @@ export function feedback(s) {
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
   return `<section class="screen feedback-screen ${correct ? 'correct' : 'incorrect'}" aria-label="Sorting feedback">
   <img class="feedback-tag" src="${tag}" alt="${correct ? 'Correct!' : 'Not quite!'}">
-  <span class="feedback-sub">${correct ? (s.lastAttempt.earned ? '+100 points ✦' : 'You found its home!') : 'Let’s give it another go'}</span>
+  ${correct ? `<span class="feedback-sub">${s.lastAttempt.earned ? '+100 points' : 'You found its home!'}</span>` : ''}
   ${picture(correct ? 'rocco-cheer.png' : 'rocco-oops.png', 'Rocco ' + (correct ? 'celebrating' : 'encouraging you'), 'feedback-rocco')}
   <div class="bubble feedback-bubble" id="feedback" tabindex="-1" aria-label="Answer explanation">
-    <h2>${q.title} ➜ ${binNames[q.bin]}</h2>
+    <h2>${q.title} ➜ <em>${binNames[q.bin]}</em></h2>
     <p>${q.explanation}</p>
-    <a href="${q.source}" target="_blank" rel="noopener noreferrer">Check the City’s rule ↗</a>
+    <a href="${q.source}" target="_blank" rel="noopener noreferrer">City of Calgary rule ↗</a>
   </div>
   <div class="feedback-action">${correct ? artButton('next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : '<button class="pink-button retry-button" data-action="retry">Try again ↻</button>'}</div>
 </section>`;
