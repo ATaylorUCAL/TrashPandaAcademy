@@ -1,14 +1,153 @@
 import { rank } from '../game/engine.js';
-import { picture,artButton,iconButton } from './ui.js';
+import { picture, artButton, iconButton, art, A } from './ui.js';
 import { avatar } from './closet.js';
-export { picture,artButton,iconButton } from './ui.js';
-export const binNames={blue:'Recycling',green:'Compost',black:'Garbage'};
-const levels=['Neighbourhood Cleanup','Park Patrol','Town Heroes'];
-const homeAsset=(file,label,action,cls='')=>`<button class="home-asset ${cls}" data-action="${action}" aria-label="${label}" style="--art:url('../public/assets/button-options/${file}')"></button>`;
-export function welcome(best,outfit){return `<section class="screen home-screen" aria-label="Trash Panda Academy home"><h1 class="sr-only">Trash Panda Academy</h1><nav class="home-grownups" aria-label="For grown-ups">${homeAsset('for-teachers-v1.png','For Teachers','teachers')}${homeAsset('for-parents-v1.png','For Parents','parents')}</nav><div class="home-tools">${iconButton('settings.png','Settings','settings')}${homeAsset('closet-blue-icon-v1.png','Rocco’s Closet','closet','home-circle')}${homeAsset('coin-shop-blue-v3.png','Coin shop','coins','home-circle')}</div>${picture('logo.png','Trash Panda Academy','home-logo')}<img class="home-opener" src="public/assets/button-options/rocco-opener-v1.png" alt="Rocco smiling and welcoming you" draggable="false"><div class="home-actions">${homeAsset('play-reference-v2.png','Play!','start','home-play')}${homeAsset('how-to-play-reference-v2.png','How to Play','help','home-help')}</div><span class="edition-tag">Calgary edition</span></section>`;}
-export function play(s,practice,outfit){const q=s.items[s.index],done=s.phase==='feedback',r=done?s.answers.at(-1):null,level=Math.min(2,Math.floor(s.index/4));
-if(done)return feedback(s,practice);
-return `<section class="screen game-screen level-${level}" aria-label="Sorting game"><header class="game-hud">${iconButton('back.png','Back to home','exit')}<div class="round-label"><span>${practice?'Practice patch':`Level ${level+1}: ${levels[level]}`}</span><div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${s.items.length}" aria-valuenow="${s.index}"><span style="width:${100*s.index/s.items.length}%"></span></div><small>Item ${s.index+1} of ${s.items.length}</small></div><div class="score">${picture('star.png')}<span>${s.score}</span><span class="sr-only">points</span></div>${iconButton('settings.png','Settings','settings')}</header><div class="mission"><h1 id="item-title" tabindex="-1">${q.title}</h1><p>${q.description}</p><strong>Where does it go?</strong></div><div class="sorting-stage"><aside class="rocco-coach">${outfit?.hat!=='classic'||outfit?.back!=='none'?avatar(outfit):picture('rocco-think.png','Rocco thinking about where this belongs')}<p>Let’s sort it out!</p></aside><div class="item-station"><button class="draggable-item" id="sorting-item" aria-label="Pick up ${q.title}. Drag to a bin or tap a bin below." aria-describedby="drag-instructions"><img src="${q.asset}" alt="${q.title}" draggable="false"></button><span class="pickup-label" id="drag-instructions">Drag me to a bin!</span></div></div>${picture('table.png','','sorting-table')}<div class="bins" role="group" aria-label="Drop the item into a bin">${['blue','green','black'].map((b,i)=>`<button class="drop-bin ${b}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i+1}.">${picture(b+'.png')}<span class="bin-caption">${binNames[b]} <kbd>${i+1}</kbd></span><span class="drop-label">Drop here!</span></button>`).join('')}</div><p class="controls-hint">Drag &amp; drop · Or click a bin · Keys 1, 2, 3</p></section>`;}
-export function feedback(s){const q=s.items[s.index],correct=s.lastAttempt.correct;return `<section class="screen feedback-screen ${correct?'correct':'incorrect'}" aria-label="Sorting feedback"><div class="feedback-heading"><h1>${correct?'Good job!':'Try again!'}</h1><span>${correct?(s.lastAttempt.earned?'+100 points ✦':'You found its home!'):'Let’s give it another go'}</span></div>${picture(correct?'rocco-cheer.png':'rocco-oops.png','Rocco '+(correct?'celebrating':'encouraging you'),'scene-rocco')}<div class="feedback-panel"><section class="scene-bubble" id="feedback" tabindex="-1" aria-label="Answer explanation"><h2>${q.title} → ${binNames[q.bin]}</h2><p>${q.explanation}</p><a href="${q.source}" target="_blank" rel="noopener noreferrer">Check the City’s rule ↗</a></section><div class="feedback-action">${correct?artButton('next.png',s.index+1===s.items.length?'See results':'Next item','next','scene-next'):'<button class="pink-button retry-button" data-action="retry">Try again ↻</button>'}</div></div></section>`;}
-export function results(s,practice,best){const right=s.answers.filter(a=>a.correct).length;return `<section class="screen result-screen" aria-label="Round results"><header class="results-heading"><h1 tabindex="-1">Great job!</h1><span>${rank(right,s.items.length)}</span></header>${picture('rocco-medal.png','Rocco holding a recycling medal','medal-rocco')}<section class="results-bubble"><h2>${practice?'Practice complete!':'You helped Rocco clean up!'}</h2><p class="results-total">${right}/${s.items.length} correct on the first try</p><p><b>${s.score}</b> points · Best: ${best}</p></section><div class="result-actions">${artButton('play-again.png','Play again','replay')}${artButton('home-button.png','Home','home')}<button class="closet-link" data-action="closet">✦ Visit Rocco’s Closet</button>${right<s.items.length?'<button class="text-button" data-action="practice">Practise missed items</button>':''}<button class="text-button" data-action="review">Review my answers</button></div></section>`;}
-export function help(){return `<h2 id="modal-title">How to Play</h2>${picture('demo-drag.png','Drag an item into a bin','help-demo')}<ol><li><b>Look at your item.</b> Read the clue about it.</li><li><b>Pick it up and drag!</b> Drop it onto the right bin.</li><li><b>Learn with Rocco.</b> Earn 100 points on your first try. Missed it? Try the same item again, then move on.</li></ol><p>You can also tap a bin, or press <b>1</b> for recycling, <b>2</b> for compost, <b>3</b> for garbage.</p><p class="small">Dropping outside a bin doesn’t use a turn. No timer—take your time!</p>`;}
+export { picture, artButton, iconButton } from './ui.js';
+
+export const binNames = { blue: 'Recycling', green: 'Compost', black: 'Garbage' };
+const levels = ['Neighbourhood', 'Park', 'Clean Town'];
+const ITEMS_PER_LEVEL = 4;
+
+/* ------------------------------------------------------------------ Home */
+const homeAsset = (file, label, action, cls = '') =>
+  `<button class="home-asset ${cls}" data-action="${action}" aria-label="${label}" style="--art:url('../public/assets/button-options/${file}')"></button>`;
+
+export function welcome(best, outfit) {
+  return `<section class="screen home-screen" aria-label="Trash Panda Academy home">
+  <h1 class="sr-only">Trash Panda Academy</h1>
+  <nav class="home-grownups" aria-label="For grown-ups">${homeAsset('for-teachers-v1.png', 'For Teachers', 'teachers')}${homeAsset('for-parents-v1.png', 'For Parents', 'parents')}</nav>
+  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('closet-blue-icon-v1.png', 'Rocco’s Closet', 'closet', 'home-circle')}${homeAsset('coin-shop-blue-v3.png', 'Coin shop', 'coins', 'home-circle')}</div>
+  ${picture('logo.png', 'Trash Panda Academy', 'home-logo')}
+  <img class="home-opener" src="public/assets/button-options/rocco-opener-v1.png" alt="Rocco smiling and welcoming you" draggable="false">
+  <div class="home-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'home-play')}${homeAsset('how-to-play-reference-v2.png', 'How to Play', 'help', 'home-help')}</div>
+  <span class="edition-tag">Calgary edition</span>
+</section>`;
+}
+
+/* ----------------------------------------------------------------- Story */
+export const storyBeats = [
+  { title: 'Rocco’s first day', text: 'Rocco just got his very first job: sorting the town’s waste. He has a cap, a vest, and a clipboard!' },
+  { title: 'Uh oh…', text: 'But banana peels, boxes, bottles, cans… everything looks the same to Rocco. Where does it all go?!' },
+  { title: 'He needs YOU', text: 'There are three carts: blue, green and black. Help Rocco put every item in the right one!' },
+];
+
+export function story(step) {
+  const beat = storyBeats[step], last = step === storyBeats.length - 1;
+  return `<section class="screen story-screen" aria-label="Story, part ${step + 1} of ${storyBeats.length}" style="background-image:url('${art('story/panel-' + (step + 1) + '.jpg')}')">
+  <button class="text-button story-skip" data-action="story-skip">Skip ›</button>
+  <div class="story-dots" aria-hidden="true">${storyBeats.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="story-card">
+    <h1 id="story-title" tabindex="-1">${beat.title}</h1>
+    <p>${beat.text}</p>
+    ${last ? `<button class="pink-button story-next" data-action="story-done">Let’s go! ➜</button>` : `<button class="pink-button story-next" data-action="story-next">Next ➜</button>`}
+  </div>
+</section>`;
+}
+
+/* ----------------------------------------------------------- How to play */
+export function howTo() {
+  return `<section class="screen howto-screen" aria-label="How to play">
+  ${iconButton('back.png', 'Back to home', 'home', 'corner-back')}
+  <h1 class="howto-title" tabindex="-1">How to Play</h1>
+  <ol class="howto-steps">
+    <li><div class="howto-pic"><img src="${A}Item_01_Banana_Peel.png" alt=""><img class="howto-tap" src="${art('ui/tap.png')}" alt=""></div><b>1. Pick it up</b><span>Read Rocco’s clue, then grab the item.</span></li>
+    <li><div class="howto-pic"><img src="${A}demo-drag.png" alt=""></div><b>2. Drag it to a bin</b><span>Or tap a bin. Keys 1, 2, 3 work too!</span></li>
+    <li><div class="howto-pic"><img src="${A}rocco-cheer.png" alt=""><img class="howto-tag" src="${A}tag-correct.png" alt=""></div><b>3. Learn why</b><span>Rocco explains the rule. Missed? Try again!</span></li>
+  </ol>
+  <div class="howto-bins">
+    ${[['recycling', 'Blue · Recycling', 'Empty, clean packaging'], ['compost', 'Green · Compost', 'Food scraps & yard waste'], ['garbage', 'Black · Garbage', 'What can’t be recycled or composted']]
+      .map(([k, t, d]) => `<div><img src="${art('bins/guide-' + k + '.png')}" alt=""><b>${t}</b><span>${d}</span></div>`).join('')}
+  </div>
+  <div class="howto-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'howto-play')}</div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ Game */
+function levelOf(index) { return Math.min(levels.length - 1, Math.floor(index / ITEMS_PER_LEVEL)); }
+function heartsFor(s) {
+  const level = levelOf(s.index), start = level * ITEMS_PER_LEVEL;
+  const wrong = s.answers.slice(start, start + ITEMS_PER_LEVEL).filter(a => !a.correct).length;
+  return Math.max(0, 3 - wrong);
+}
+function hud(s, practice) {
+  const level = levelOf(s.index), hearts = heartsFor(s);
+  return `<header class="game-hud">
+    <div class="hearts" role="img" aria-label="${hearts} of 3 hearts">${[0, 1, 2].map(i => `<img src="${art(i < hearts ? 'ui/icon-heart-full.png' : 'ui/icon-heart-empty.png')}" alt="">`).join('')}</div>
+    <div class="level-pill"><span>${practice ? 'Practice round' : `Level ${level + 1}: ${levels[level]}`}</span>
+      <div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${s.items.length}" aria-valuenow="${s.index}"><i style="width:${100 * s.index / s.items.length}%"></i></div>
+      <small>Item ${s.index + 1} of ${s.items.length}</small></div>
+    <div class="score"><img src="${A}star.png" alt=""><span>${s.score}</span><span class="sr-only">points</span></div>
+    ${iconButton('back.png', 'Back to home', 'exit', 'hud-exit')}
+  </header>`;
+}
+
+export function play(s, practice, outfit) {
+  const q = s.items[s.index], done = s.phase === 'feedback', level = levelOf(s.index);
+  if (done) return feedback(s, practice);
+  const dressed = outfit?.hat !== 'classic' || outfit?.back !== 'none';
+  return `<section class="screen game-screen level-${level}" aria-label="Sorting game">
+  ${hud(s, practice)}
+  <div class="coach">
+    ${dressed ? avatar(outfit, 'coach-rocco') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
+    <img class="coach-q" src="${art('ui/icon-question.png')}" alt="">
+    <div class="bubble coach-bubble">
+      <h1 id="item-title" tabindex="-1">${q.title}!</h1>
+      <p>${q.description}</p>
+      <strong>Where does it go?</strong>
+    </div>
+  </div>
+  ${picture('table.png', '', 'table')}
+  <div class="item-station">
+    <button class="draggable-item" id="sorting-item" aria-label="Pick up ${q.title}. Drag to a bin or tap a bin below." aria-describedby="drag-instructions"><img src="${q.asset}" alt="${q.title}" draggable="false"></button>
+    <span class="pickup-label" id="drag-instructions">Drag me to a bin!</span>
+  </div>
+  <div class="bins" role="group" aria-label="Drop the item into a bin">
+    ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
+  </div>
+</section>`;
+}
+
+export function feedback(s) {
+  const q = s.items[s.index], correct = s.lastAttempt.correct;
+  const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
+  return `<section class="screen feedback-screen ${correct ? 'correct' : 'incorrect'}" aria-label="Sorting feedback">
+  <img class="feedback-tag" src="${tag}" alt="${correct ? 'Correct!' : 'Not quite!'}">
+  <span class="feedback-sub">${correct ? (s.lastAttempt.earned ? '+100 points ✦' : 'You found its home!') : 'Let’s give it another go'}</span>
+  ${picture(correct ? 'rocco-cheer.png' : 'rocco-oops.png', 'Rocco ' + (correct ? 'celebrating' : 'encouraging you'), 'feedback-rocco')}
+  <div class="bubble feedback-bubble" id="feedback" tabindex="-1" aria-label="Answer explanation">
+    <h2>${q.title} ➜ ${binNames[q.bin]}</h2>
+    <p>${q.explanation}</p>
+    <a href="${q.source}" target="_blank" rel="noopener noreferrer">Check the City’s rule ↗</a>
+  </div>
+  <div class="feedback-action">${correct ? artButton('next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : '<button class="pink-button retry-button" data-action="retry">Try again ↻</button>'}</div>
+</section>`;
+}
+
+export function results(s, practice, best) {
+  const right = s.answers.filter(a => a.correct).length, total = s.items.length;
+  const stars = right === total ? 3 : right >= total * .75 ? 2 : right >= total * .5 ? 1 : 0;
+  return `<section class="screen result-screen" aria-label="Round results">
+  <img class="results-tag" src="${A}tag-great.png" alt="">
+  <h1 class="sr-only" tabindex="-1">Great job! ${rank(right, total)}</h1>
+  <div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>
+  ${picture('rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
+  <div class="bubble results-bubble">
+    <p class="results-total">You sorted<br><b>${right}/${total}</b> correctly!</p>
+    <p class="results-rank">${rank(right, total)}</p>
+    <p class="results-points">${s.score} points${practice ? '' : ` · Best ${best}`}</p>
+  </div>
+  <div class="result-actions">
+    ${artButton('play-again.png', 'Play again', 'replay')}
+    ${artButton('home-button.png', 'Home', 'home')}
+    <div class="result-links">
+      <button class="text-button" data-action="closet">✦ Rocco’s Closet</button>
+      ${right < total ? '<button class="text-button" data-action="practice">Practise missed items</button>' : ''}
+      <button class="text-button" data-action="review">Review my answers</button>
+    </div>
+  </div>
+</section>`;
+}
+
+/* Settings-modal version of help, kept short. */
+export function help() {
+  return `<h2 id="modal-title">How to Play</h2>${picture('demo-drag.png', 'Drag an item into a bin', 'help-demo')}<ol><li><b>Read Rocco’s clue</b> about the item.</li><li><b>Drag the item</b> to a bin, or tap a bin. Keys <b>1</b> recycling, <b>2</b> compost, <b>3</b> garbage.</li><li><b>Learn why.</b> 100 points on your first try. Missed it? Try again, then move on.</li></ol><p class="small">No timer. Take your time!</p><button class="text-button" data-action="howto">See the picture guide</button>`;
+}
