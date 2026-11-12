@@ -120,7 +120,7 @@ export function feedback(s) {
   ${picture(correct ? 'rocco-cheer.png' : 'rocco-oops.png', 'Rocco ' + (correct ? 'celebrating' : 'encouraging you'), 'feedback-rocco')}
   <div class="bubble feedback-bubble" id="feedback" tabindex="-1" aria-label="Answer explanation">
     <h2>${q.title} ➜ <em>${binNames[q.bin]}</em></h2>
-    <p>${q.explanation}</p>
+    <p>${correct ? 'Nice! ' : 'Almost! '}${q.explanation}</p>
     <a href="${q.source}" target="_blank" rel="noopener noreferrer">City of Calgary rule ↗</a>
   </div>
   <div class="feedback-action">${correct ? artButton('next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : '<button class="pink-button retry-button" data-action="retry">Try again ↻</button>'}</div>
