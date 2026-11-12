@@ -4,8 +4,16 @@ import { avatar } from './closet.js';
 export { picture, artButton, iconButton } from './ui.js';
 
 export const binNames = { blue: 'Recycling', green: 'Compost', black: 'Garbage' };
-const levels = ['Neighbourhood', 'Park', 'Clean Town'];
-const ITEMS_PER_LEVEL = 4;
+export const levels = [
+  { name: 'Neighbourhood', count: 3 },
+  { name: 'Park', count: 4 },
+  { name: 'Clean Town', count: 5 },
+];
+export function levelOf(index) {
+  let start = 0;
+  for (let i = 0; i < levels.length; i++) { if (index < start + levels[i].count) return { level: i, start, count: levels[i].count }; start += levels[i].count; }
+  return { level: levels.length - 1, start: start - levels.at(-1).count, count: levels.at(-1).count };
+}
 
 /* ------------------------------------------------------------------ Home */
 const homeAsset = (file, label, action, cls = '') =>
@@ -51,7 +59,7 @@ export function howTo() {
   <ol class="howto-steps">
     <li><div class="howto-pic"><img src="${A}Item_01_Banana_Peel.png" alt=""><img class="howto-tap" src="${art('ui/tap.png')}" alt=""></div><b>1. Pick it up</b><span>Read Rocco’s clue, then grab the item.</span></li>
     <li><div class="howto-pic"><img src="${A}demo-drag.png" alt=""></div><b>2. Drag it to a bin</b><span>Or tap a bin. Keys 1, 2, 3 work too!</span></li>
-    <li><div class="howto-pic"><img src="${A}rocco-cheer.png" alt=""><img class="howto-tag" src="${A}tag-correct.png" alt=""></div><b>3. Learn why</b><span>Rocco explains the rule. Missed? Try again!</span></li>
+    <li><div class="howto-pic stacked"><img class="howto-tag" src="${A}tag-correct.png" alt=""><img src="${A}rocco-cheer.png" alt=""></div><b>3. Learn why</b><span>Rocco explains the rule. Missed? Try again!</span></li>
   </ol>
   <div class="howto-bins">
     ${[['recycling', 'Blue · Recycling', 'Empty, clean packaging'], ['compost', 'Green · Compost', 'Food scraps & yard waste'], ['garbage', 'Black · Garbage', 'What can’t be recycled or composted']]
@@ -62,17 +70,16 @@ export function howTo() {
 }
 
 /* ------------------------------------------------------------------ Game */
-function levelOf(index) { return Math.min(levels.length - 1, Math.floor(index / ITEMS_PER_LEVEL)); }
 function heartsFor(s) {
-  const level = levelOf(s.index), start = level * ITEMS_PER_LEVEL;
-  const wrong = s.answers.slice(start, start + ITEMS_PER_LEVEL).filter(a => !a.correct).length;
+  const { start, count } = levelOf(s.index);
+  const wrong = s.answers.slice(start, start + count).filter(a => !a.correct).length;
   return Math.max(0, 3 - wrong);
 }
 function hud(s, practice) {
-  const level = levelOf(s.index), hearts = heartsFor(s);
+  const { level } = levelOf(s.index), hearts = heartsFor(s);
   return `<header class="game-hud">
-    <div class="hearts" role="img" aria-label="${hearts} of 3 hearts">${[0, 1, 2].map(i => `<img src="${art(i < hearts ? 'ui/icon-heart-full.png' : 'ui/icon-heart-empty.png')}" alt="">`).join('')}</div>
-    <div class="level-pill"><span>${practice ? 'Practice round' : `Level ${level + 1}: ${levels[level]}`}</span>
+    <div class="hearts" role="img" aria-label="${hearts} of 3 hearts">${[0, 1, 2].map(i => `<img src="${A}${i < hearts ? 'heart-full' : 'heart-empty'}.png" alt="">`).join('')}</div>
+    <div class="level-pill"><span>${practice ? 'Practice round' : `Level ${level + 1}: ${levels[level].name}`}</span>
       <div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${s.items.length}" aria-valuenow="${s.index}"><i style="width:${100 * s.index / s.items.length}%"></i></div>
       <small>Item ${s.index + 1} of ${s.items.length}</small></div>
     <div class="score"><img src="${A}star.png" alt=""><span>${s.score}</span><span class="sr-only">points</span></div>
@@ -81,18 +88,17 @@ function hud(s, practice) {
 }
 
 export function play(s, practice, outfit) {
-  const q = s.items[s.index], done = s.phase === 'feedback', level = levelOf(s.index);
+  const q = s.items[s.index], done = s.phase === 'feedback', { level } = levelOf(s.index);
   if (done) return feedback(s, practice);
   const dressed = outfit?.hat !== 'classic' || outfit?.back !== 'none';
   return `<section class="screen game-screen level-${level}" aria-label="Sorting game">
   ${hud(s, practice)}
   <div class="coach">
     ${dressed ? avatar(outfit, 'coach-rocco') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
-    <img class="coach-q" src="${art('ui/icon-question.png')}" alt="">
+    <img class="coach-q" src="${A}question.png" alt="">
     <div class="bubble coach-bubble">
-      <h1 id="item-title" tabindex="-1">${q.title}!</h1>
+      <h1 id="item-title" tabindex="-1">${q.title}!<br><span>Where does it go?</span></h1>
       <p>${q.description}</p>
-      <strong>Where does it go?</strong>
     </div>
   </div>
   ${picture('table.png', '', 'table')}
@@ -122,7 +128,7 @@ export function feedback(s) {
 </section>`;
 }
 
-export function results(s, practice, best) {
+export function results(s, practice, best, coinsEarned = 0) {
   const right = s.answers.filter(a => a.correct).length, total = s.items.length;
   const stars = right === total ? 3 : right >= total * .75 ? 2 : right >= total * .5 ? 1 : 0;
   return `<section class="screen result-screen" aria-label="Round results">
@@ -133,7 +139,7 @@ export function results(s, practice, best) {
   <div class="bubble results-bubble">
     <p class="results-total">You sorted<br><b>${right}/${total}</b> correctly!</p>
     <p class="results-rank">${rank(right, total)}</p>
-    <p class="results-points">${s.score} points${practice ? '' : ` · Best ${best}`}</p>
+    <p class="results-points">${s.score} points${practice ? '' : ` · Best ${best}`}${coinsEarned ? ` · +${coinsEarned} coins` : ''}</p>
   </div>
   <div class="result-actions">
     ${artButton('play-again.png', 'Play again', 'replay')}
@@ -150,4 +156,23 @@ export function results(s, practice, best) {
 /* Settings-modal version of help, kept short. */
 export function help() {
   return `<h2 id="modal-title">How to Play</h2>${picture('demo-drag.png', 'Drag an item into a bin', 'help-demo')}<ol><li><b>Read Rocco’s clue</b> about the item.</li><li><b>Drag the item</b> to a bin, or tap a bin. Keys <b>1</b> recycling, <b>2</b> compost, <b>3</b> garbage.</li><li><b>Learn why.</b> 100 points on your first try. Missed it? Try again, then move on.</li></ol><p class="small">No timer. Take your time!</p><button class="text-button" data-action="howto">See the picture guide</button>`;
+}
+
+/* ------------------------------------------------------------------ Shop */
+import { packs } from '../game/wallet.js';
+export function shop(wallet) {
+  return `<div class="shop"><h2 id="modal-title">Coin Shop</h2>
+  <p class="shop-balance">You have <b>${wallet.coins}</b> coins</p>
+  <div class="packs">${packs.map(p => `<button class="pack ${p.best ? 'best' : ''}" data-pack="${p.id}" aria-label="${p.name}: ${p.coins} coins for ${p.price}">
+    ${p.best ? `<img class="pack-badge" src="${art('shop/badge-best-value.png')}" alt="Best value">` : ''}
+    <img src="${art('shop/' + p.asset)}" alt=""><b>${p.coins} coins</b><span>${p.name}</span><em>${p.price}</em></button>`).join('')}</div>
+  <p class="shop-demo">Demo only. Nothing is ever charged. A grown-up question keeps little paws out.</p>
+  <p class="small">Coins only buy outfits for Rocco. You can also earn them by sorting: 10 coins per correct answer.</p></div>`;
+}
+export function gate(g, packId) {
+  return `<div class="gate"><h2 id="modal-title">Ask a grown-up</h2>
+  <p>To continue, a parent or teacher answers:</p>
+  <p class="gate-q">${g.question}</p>
+  <form class="gate-form" data-pack="${packId}"><input class="gate-input" name="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Your answer" required><button class="pink-button" type="submit">Check</button></form>
+  <p class="small">This is a demo purchase. No money changes hands.</p></div>`;
 }
