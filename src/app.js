@@ -5,6 +5,7 @@ import { normalizeWallet, earn, buy, addPack, makeGate, canBuy, prices } from '.
 import { closet } from './components/closet.js';
 import { normalizeOutfit, selectAccessory } from './game/closet.js';
 import { attachDrag } from './game/drag.js';
+import { applyLayout, startDesignMode } from './dev/design.js';
 const main=document.querySelector('main'), modal=document.querySelector('#modal');
 let state=null,practice=false,sound=false,audio,best=0,screen='home',outfit=normalizeOutfit(null),storyStep=0;
 const storyKey='tpa-story-seen-v1';let storySeen=false;try{storySeen=localStorage.getItem(storyKey)==='1';}catch{}
@@ -17,12 +18,13 @@ const focus=s=>document.querySelector(s)?.focus({preventScroll:true});
 const announce=text=>document.querySelector('#announcement').textContent=text;
 function canChoose(){return screen==='game'&&state?.phase==='question'&&!modal.open;}
 const clearDrag=attachDrag(main,{canDrag:canChoose,onDrop:choose,announce});
-function render(){clearDrag();announce('');main.innerHTML=screen==='closet'?closet(outfit,wallet):screen==='story'?story(storyStep):screen==='howto'?howTo():!state?welcome(best,outfit):state.phase==='results'?results(state,practice,best,roundCoins):play(state,practice,outfit);}
+function render(){clearDrag();announce('');renderScreen();applyLayout(main);}
+function renderScreen(){main.innerHTML=screen==='closet'?closet(outfit,wallet):screen==='story'?story(storyStep):screen==='howto'?howTo():!state?welcome(best,outfit):state.phase==='results'?results(state,practice,best,roundCoins):play(state,practice,outfit);}
 function start(items=questions,isPractice=false){screen='game';practice=isPractice;state=createGame(items);render();focus('#item-title');}
 function tone(correct){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime;[correct?523:330,correct?659:392].forEach((f,i)=>{const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.frequency.value=f;gain.gain.setValueAtTime(0,t+i*.13);gain.gain.linearRampToValueAtTime(.06,t+i*.13+.02);gain.gain.exponentialRampToValueAtTime(.001,t+i*.13+.22);osc.start(t+i*.13);osc.stop(t+i*.13+.23);});}catch{}}
 function choose(bin){if(!canChoose())return;const next=answer(state,bin);if(next===state)return;state=next;tone(state.lastAttempt.correct);render();focus('#feedback');}
 function openModal(content){clearDrag();modal.innerHTML=iconButton('close.png','Close','close','modal-close')+content;modal.showModal();}
-function settings(){openModal(`<h2 id="modal-title">Settings</h2><p>Little paws. Your pace.</p><button class="setting-toggle" data-action="sound" aria-pressed="${sound}">Sound effects <b>${sound?'On':'Off'}</b></button><button class="text-button" data-action="howto">How to Play</button><button class="text-button" data-action="story">Watch the story again</button><p class="small">Calgary sorting rules · No timer · No account needed</p>`);}
+function settings(){openModal(`<h2 id="modal-title">Settings</h2><p>Little paws. Your pace.</p><button class="setting-toggle" data-action="sound" aria-pressed="${sound}">Sound effects <b>${sound?'On':'Off'}</b></button><button class="text-button" data-action="howto">How to Play</button><button class="text-button" data-action="story">Watch the story again</button><a class="text-button" href="?design">Design mode</a><p class="small">Calgary sorting rules · No timer · No account needed</p>`);}
 function handle(e){const button=e.target.closest('button');if(!button)return;
  if(button.dataset.accessory){outfit=selectAccessory(outfit,button.dataset.accessory);try{localStorage.setItem('tpa-outfit-v1',JSON.stringify(outfit));}catch{}render();focus(`[data-accessory="${button.dataset.accessory}"]`);announce('Outfit updated.');return;}
  if(button.dataset.buy){const id=button.dataset.buy;if(canBuy(wallet,id)){wallet=buy(wallet,id);saveWallet();outfit=selectAccessory(outfit,id);try{localStorage.setItem('tpa-outfit-v1',JSON.stringify(outfit));}catch{}render();announce('Bought and equipped.');focus(`[data-accessory="${id}"]`);}else{openModal(`<h2 id="modal-title">Not enough coins</h2><p>This costs <b>${prices[id]}</b> coins and you have <b>${wallet.coins}</b>.</p><p>Sort more items to earn coins, or ask a grown-up about the coin shop.</p><button class="pink-button" data-action="coins">Coin shop</button><button class="text-button" data-action="close">Keep sorting</button>`);}return;}
@@ -52,7 +54,20 @@ function handle(e){const button=e.target.closest('button');if(!button)return;
  }
 }
 main.addEventListener('click',handle);modal.addEventListener('click',handle);
-modal.addEventListener('submit',e=>{const form=e.target.closest('.gate-form');if(!form)return;e.preventDefault();const val=Number(new FormData(form).get('answer'));if(pendingGate&&val===pendingGate.gate.answer){wallet=addPack(wallet,pendingGate.pack);saveWallet();const added=wallet;pendingGate=null;openModal(`<h2 id="modal-title">Coins added!</h2><p>This was a <b>demo</b> purchase. You now have <b>${added.coins}</b> coins.</p><button class="pink-button" data-action="closet">Go to Rocco’s Closet</button><button class="text-button" data-action="close">Close</button>`);if(screen==='closet')render();}else{form.querySelector('.gate-input').value='';form.classList.add('shake');announce('That answer was not right. Ask a grown-up to try again.');setTimeout(()=>form.classList.remove('shake'),400);}});
+modal.addEventListener('submit',e=>{const form=e.target.closest('.gate-form');if(!form)return;e.preventDefault();const val=Number(new FormData(form).get('answer'));if(pendingGate&&val===pendingGate.gate.answer){wallet=addPack(wallet,pendingGate.pack);saveWallet();const added=wallet;pendingGate=null;openModal(`<h2 id="modal-title">Coins added!</h2><p>This was a <b>demo</b> purchase. You now have <b>${added.coins}</b> coins.</p><button class="pink-button" data-action="close">Done</button>`);if(screen==='closet')render();}else{form.querySelector('.gate-input').value='';form.classList.add('shake');announce('That answer was not right. Ask a grown-up to try again.');setTimeout(()=>form.classList.remove('shake'),400);}});
 main.addEventListener('click',e=>{if(e.target.closest('#sorting-item')&&canChoose()){announce('Item selected. Tap a bin, or press 1, 2 or 3.');document.querySelector('#drag-instructions').textContent='Now tap a bin!';}});
 document.addEventListener('keydown',e=>{if(!canChoose()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const bin={'1':'blue','2':'green','3':'black'}[e.key];if(bin){e.preventDefault();choose(bin);}});
 render();
+// Design mode: jump to any screen without playing through.
+window.__tpaShow=name=>{modal.open&&modal.close();practice=false;
+ if(name==='home'){screen='home';state=null;}
+ else if(name==='story'){screen='story';storyStep=0;state=null;}
+ else if(name==='howto'){screen='howto';state=null;}
+ else if(name==='closet'){screen='closet';state=null;}
+ else{screen='game';state=createGame(questions);
+  if(name==='correct')state=answer(state,state.items[0].bin);
+  if(name==='wrong')state=answer(state,state.items[0].bin==='blue'?'green':'blue');
+  if(name==='results'){for(let i=0;i<questions.length;i++){state=answer(state,state.items[state.index].bin);if(state.index+1<questions.length||state.phase!=='results')state=advance(state);}}
+ }
+ render();};
+if(new URLSearchParams(location.search).has('design'))startDesignMode(main);

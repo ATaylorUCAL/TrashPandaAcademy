@@ -107,7 +107,7 @@ main { width: min(1000px, 100%, calc((100svh - 40px) * 1.4)); container-type: in
 .howto-bins > div { display: grid; grid-template-columns: 7cqw 1fr; column-gap: 1cqw; align-items: center; background: #fff9; border-radius: 2cqw; padding: .6cqw 1cqw; }
 .howto-bins img { width: 7cqw; height: 8cqw; object-fit: contain; grid-row: 1 / 3; }
 .howto-bins b { font-family: var(--display); font-size: 1.6cqw; }
-.howto-bins span { font-size: 1.3cqw; font-weight: 700; color: var(--ink-soft); }
+.howto-bins span { font-size: 1.15cqw; font-weight: 700; color: var(--ink-soft); }
 .howto-actions { position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); width: 34%; }
 .howto-play { width: 100%; height: 9cqw; }
 @keyframes tap { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1cqw) scale(.92); } }
@@ -159,19 +159,15 @@ main { width: min(1000px, 100%, calc((100svh - 40px) * 1.4)); container-type: in
 
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.7cqw); } }
 
-/* ---------- Feedback (matches the approved example: tag / Rocco left in front / rect bubble / Next) ---------- */
+/* ---------- Feedback ---------- */
 .feedback-screen.correct { background-image: url('../public/assets/production/feedback-green.png'); background-size: 108% 108%; }
 .feedback-screen.incorrect { background-image: url('../public/assets/production/feedback-coral.png'); background-size: 108% 108%; }
-.feedback-tag { position: absolute; left: 50%; top: 5%; transform: translateX(-50%); width: 40%; height: 13%; object-fit: contain; z-index: 4; animation: pop .35s ease-out; }
-.feedback-sub { position: absolute; left: 50%; top: 19%; transform: translateX(-50%); font-family: var(--display); font-size: 1.5cqw; color: #7e4f1c; background: #fff8dd; border: .25cqw solid #f4c257; border-radius: 3cqw; padding: .1cqw 1.4cqw; z-index: 4; }
-.feedback-rocco { position: absolute; left: 2%; bottom: -4%; width: 48%; height: 74%; object-fit: contain; object-position: center bottom; z-index: 3; filter: drop-shadow(0 .8cqw .4cqw #0003); }
-.feedback-bubble { left: 42%; top: 22%; width: 54%; height: 44%; z-index: 2;
-  background: url('../public/assets/production/bubble-rect.png') center / 100% 100% no-repeat; filter: drop-shadow(0 .6cqw .3cqw #0002);
-  display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 3.2cqw 4cqw 5cqw 4.4cqw; text-align: center; }
-.feedback-bubble h2 { display: none; }
-.feedback-bubble p { margin: 0; font-family: var(--display); font-size: 2.45cqw; font-weight: 700; line-height: 1.25; color: var(--ink); }
-.feedback-bubble a { display: block; margin-top: .6cqw; font-size: 1.05cqw; font-weight: 800; color: var(--ink-soft); }
-.feedback-action { position: absolute; left: 60%; width: 30%; bottom: 7%; height: 12%; display: grid; place-items: center; z-index: 4; }
+.feedback-tag { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); width: 46%; height: 15%; object-fit: contain; z-index: 4; animation: pop .35s ease-out; }
+.feedback-rocco { position: absolute; left: -4%; bottom: -12%; width: 64%; height: 112%; object-fit: contain; object-position: center bottom; z-index: 3; filter: drop-shadow(0 .8cqw .4cqw #0003); }
+.feedback-bubble { left: 44%; top: 20%; width: 53%; height: 50%; display: flex; align-items: center; justify-content: center;
+  background-image: url('../public/assets/art/ui/bubble-square.png'); padding: 3cqw 3.2cqw 5.4cqw 7cqw; z-index: 2; }
+.feedback-bubble p { margin: 0; font-family: var(--display); font-size: 2.6cqw; font-weight: 700; line-height: 1.22; color: var(--ink); }
+.feedback-action { position: absolute; left: 57%; width: 30%; bottom: 6%; height: 12%; display: grid; place-items: center; z-index: 4; }
 .feedback-action .art-button { width: 100%; height: 100%; }
 .retry-button { font-size: 2.4cqw; width: 100%; padding: .5cqw; }
 @keyframes pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
@@ -270,3 +266,15 @@ dialog .pink-button { font-size: 20px; padding: 12px 24px; border-radius: 16px; 
 .gate-form .pink-button { margin: 0; font-size: 20px; padding: 10px 24px; }
 .gate-form.shake { animation: shake .35s; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* ---------- Design mode ---------- */
+body.design-mode { padding-top: 64px; }
+.design-bar { position: fixed; left: 0; right: 0; top: 0; z-index: 1000; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 14px; background: #1f2340; color: #fff; font-size: 13px; font-weight: 800; }
+.design-bar b { color: #ff7ab6; }
+.design-bar .design-name { background: #fff2; padding: 3px 10px; border-radius: 999px; }
+.design-screens button { background: #3b4270 !important; }
+.design-bar button { background: var(--pink); color: #fff; border-radius: 999px; padding: 5px 12px; font-weight: 800; }
+.design-bar small { opacity: .75; font-weight: 600; width: 100%; }
+.design-mode .screen * { cursor: move !important; }
+.design-selected { outline: 3px dashed var(--pink) !important; outline-offset: 2px; }
+.design-handle { position: fixed; width: 18px; height: 18px; background: var(--pink); border: 3px solid #fff; border-radius: 4px; z-index: 1001; cursor: nwse-resize; box-shadow: 0 2px 6px #0005; }
