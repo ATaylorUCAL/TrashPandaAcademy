@@ -10,7 +10,7 @@ Requires Node.js 20+. No packages, API keys or paid services are needed.
 npm start
 ```
 
-Open http://localhost:4173. Leave the server running while playing; stop it with Control+C. Mac users can double-click `Start Game.command` instead. Run commands from this folder. Use a server, not a `file://` double-click on index.html, because the game uses JavaScript modules.
+Open http://localhost:4180. Leave the server running while playing; stop it with Control+C. Mac users can double-click `Start Game.command` instead. Run commands from this folder. Use a server, not a `file://` double-click on index.html, because the game uses JavaScript modules.
 
 ## Screens and controls
 

@@ -13,5 +13,5 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, {'Content-Type': (types[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8', 'Cache-Control':'no-cache', 'X-Content-Type-Options':'nosniff'}).end(data);
  } catch { res.writeHead(404).end('Not found'); }
 });
-const port = Number(process.env.PORT || 4173);
+const port = Number(process.env.PORT || 4180);
 server.listen(port, '127.0.0.1', () => console.log(`Trash Panda Academy → http://localhost:${port}`));
