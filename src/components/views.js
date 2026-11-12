@@ -23,7 +23,7 @@ export function welcome(best, outfit) {
   return `<section class="screen home-screen" aria-label="Trash Panda Academy home">
   <h1 class="sr-only">Trash Panda Academy</h1>
   <nav class="home-grownups" aria-label="For grown-ups">${homeAsset('for-teachers-v1.png', 'For Teachers', 'teachers')}${homeAsset('for-parents-v1.png', 'For Parents', 'parents')}</nav>
-  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('closet-blue-icon-v1.png', 'Rocco’s Closet', 'closet', 'home-circle')}${homeAsset('coin-shop-blue-v3.png', 'Coin shop', 'coins', 'home-circle')}</div>
+  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('coin-shop-blue-v3.png', 'Coin shop', 'coins', 'home-circle')}</div>
   ${picture('logo.png', 'Trash Panda Academy', 'home-logo')}
   <img class="home-opener" src="public/assets/button-options/rocco-opener-v1.png" alt="Rocco smiling and welcoming you" draggable="false">
   <div class="home-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'home-play')}${homeAsset('how-to-play-reference-v2.png', 'How to Play', 'help', 'home-help')}</div>
@@ -145,7 +145,6 @@ export function results(s, practice, best, coinsEarned = 0) {
     ${artButton('play-again.png', 'Play again', 'replay')}
     ${artButton('home-button.png', 'Home', 'home')}
     <div class="result-links">
-      <button class="text-button" data-action="closet">✦ Rocco’s Closet</button>
       ${right < total ? '<button class="text-button" data-action="practice">Practise missed items</button>' : ''}
       <button class="text-button" data-action="review">Review my answers</button>
     </div>
