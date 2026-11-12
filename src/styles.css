@@ -82,12 +82,12 @@ main { width: min(1000px, 100%, calc((100svh - 40px) * 1.4)); container-type: in
 .story-dots i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: #fff8; border: .2cqw solid #fff; }
 .story-dots i.on { background: var(--pink); }
 .story-card {
-  position: absolute; left: 5%; right: 5%; bottom: 3%; padding: 1.4cqw 2.6cqw 1.5cqw;
-  background: #fff8e4; border: .45cqw solid #c98f52; border-radius: 3cqw; box-shadow: inset 0 0 0 .35cqw #fff, 0 .6cqw 0 #a86f3a55, 0 1cqw 2.4cqw #0003;
+  position: absolute; left: 6%; right: 6%; bottom: 4%; padding: 1.6cqw 2.4cqw 1.4cqw;
+  background: var(--cream); border: .4cqw solid #fff; border-radius: 3cqw; box-shadow: 0 .6cqw 0 #d9c7a2, 0 1cqw 3cqw #0003;
   display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 2cqw; align-items: center;
 }
-.story-card h1 { grid-column: 1; margin: 0 0 .2cqw; font-size: 2.9cqw; color: var(--green-dark); align-self: end; }
-.story-card p { grid-column: 1; margin: 0; font-size: 1.8cqw; line-height: 1.3; font-weight: 700; align-self: start; }
+.story-card h1 { grid-column: 1; margin: 0 0 .3cqw; font-size: 3.2cqw; color: var(--green-dark); }
+.story-card p { grid-column: 1; margin: 0; font-size: 2cqw; line-height: 1.35; font-weight: 700; }
 .story-card .story-next { grid-column: 2; grid-row: 1 / 3; font-size: 2.2cqw; white-space: nowrap; }
 
 /* ---------- How to play ---------- */
