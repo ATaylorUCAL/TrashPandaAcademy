@@ -1,0 +1,14 @@
+{
+  "name": "trash-panda-academy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first Calgary waste sorting game starring Rocco.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
