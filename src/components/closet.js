@@ -2,9 +2,9 @@ import { accessories, normalizeOutfit } from '../game/closet.js';
 import { prices } from '../game/wallet.js';
 import { picture, iconButton, art } from './ui.js';
 
-export function avatar(raw, extra = '') {
+export function avatar(raw, extra = '', pose = 'rocco-base-hatless.png') {
   const outfit = normalizeOutfit(raw), hat = accessories.find(a => a.id === outfit.hat), back = accessories.find(a => a.id === outfit.back);
-  return `<div class="dressed-rocco ${extra} hat-${outfit.hat} back-${outfit.back}" role="img" aria-label="Rocco wearing ${hat.name}${back.asset ? ' with ' + back.name : ''}">${back.asset ? picture(back.asset, '', 'accessory-back') : ''}${picture('rocco-base.png', '', 'avatar-base')}${hat.id !== 'classic' ? picture(hat.asset, '', 'accessory-hat') : ''}</div>`;
+  return `<div class="dressed-rocco ${extra} hat-${outfit.hat} back-${outfit.back} pose-${pose.replace(/^rocco-|-hatless\.png$/g, '')}" role="img" aria-label="Rocco wearing ${hat.name}${back.asset ? ' with ' + back.name : ''}">${back.asset ? picture(back.asset, '', 'accessory-back') : ''}${picture(pose, '', 'avatar-base')}${picture(hat.asset, '', 'accessory-hat')}</div>`;
 }
 
 const coinChip = (n) => `<span class="coin-chip"><img src="${art('shop/coin.png')}" alt="">${n}</span>`;

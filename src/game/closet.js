@@ -1,5 +1,5 @@
 export const accessories=[
- {id:'classic',name:'Classic Rocco',slot:'hat',asset:'rocco-base.png'},
+ {id:'classic',name:'OG Cap',slot:'hat',asset:'cap-green.png'},
  {id:'blue',name:'Blue Star Cap',slot:'hat',asset:'cap-blue.png'},
  {id:'rainbow',name:'Rainbow Spinner',slot:'hat',asset:'hat-rainbow.png'},
  {id:'tiara',name:'Heart Tiara',slot:'hat',asset:'tiara.png'},

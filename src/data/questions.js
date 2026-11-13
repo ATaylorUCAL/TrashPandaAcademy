@@ -160,7 +160,7 @@ export const questions = [
     "bin": "black",
     "explanation": "Old sponges and scrub pads can’t be recycled or composted. Black cart.",
     "quip": "Thanks for your service, sponge.",
-    "asset": "public/assets/items/sponge.svg",
+    "asset": "public/assets/production/Item_14_Cleaning_Sponge.png",
     "source": "https://www.calgary.ca/uep/wrs/garbage-collection-information/residential-services/what-can-go-in-black-cart.html"
   },
   {
@@ -170,7 +170,7 @@ export const questions = [
     "bin": "black",
     "explanation": "Dental floss goes in the black cart as garbage.",
     "quip": "Clean teeth, clean sort.",
-    "asset": "public/assets/items/floss.svg",
+    "asset": "public/assets/production/Item_15_Dental_Floss.png",
     "source": "https://www.calgary.ca/uep/wrs/garbage-collection-information/residential-services/what-can-go-in-black-cart.html"
   },
   {

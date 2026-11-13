@@ -23,7 +23,7 @@ export function welcome(best, outfit) {
   return `<section class="screen home-screen" aria-label="Trash Panda Academy home">
   <h1 class="sr-only">Trash Panda Academy</h1>
   <nav class="home-grownups" aria-label="For grown-ups">${homeAsset('for-teachers-v1.png', 'For Teachers', 'teachers')}${homeAsset('for-parents-v1.png', 'For Parents', 'parents')}</nav>
-  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('coin-shop-blue-v3.png', 'Coin shop', 'coins', 'home-circle')}</div>
+  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('coin-shop-blue-v3.png', 'Coin shop', 'coins', 'home-circle')}${iconButton('closet.png', 'Rocco’s Closet', 'closet', 'home-closet')}</div>
   ${picture('logo.png', 'Trash Panda Academy', 'home-logo')}
   <img class="home-opener" src="public/assets/button-options/rocco-opener-v1.png" alt="Rocco smiling and welcoming you" draggable="false">
   <div class="home-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'home-play')}${homeAsset('how-to-play-reference-v2.png', 'How to Play', 'help', 'home-help')}</div>
@@ -97,8 +97,7 @@ export function play(s, practice, outfit) {
   <div class="bg-dirty" style="opacity:${(1 - cleanliness).toFixed(2)}" aria-hidden="true"></div>
   ${hud(s, practice)}
   <div class="coach">
-    ${dressed ? avatar(outfit, 'coach-rocco') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
-    <img class="coach-q" src="${A}question.png" alt="">
+    ${dressed ? avatar(outfit, 'coach-rocco', 'rocco-think-hatless.png') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
     <div class="bubble coach-bubble">
       <h1 id="item-title" tabindex="-1">${q.title}!<br><span>Where does it go?</span></h1>
     </div>
@@ -106,7 +105,7 @@ export function play(s, practice, outfit) {
   ${picture('table.png', '', 'table')}
   <div class="item-station">
     <button class="draggable-item" id="sorting-item" aria-label="Pick up ${q.title}. Drag to a bin or tap a bin below." aria-describedby="drag-instructions"><img src="${q.asset}" alt="${q.title}" draggable="false"></button>
-    <span class="pickup-label" id="drag-instructions">${q.description}</span>
+    <span class="sr-only" id="drag-instructions">Drag it to a bin, or tap a bin.</span>
   </div>
   ${finalLevel ? `<button class="drop-bin dropoff" data-bin="dropoff" aria-label="Special drop-off. Keyboard 4."><span class="dropoff-sign"><b>Drop-off</b><small>not for any cart</small></span><span class="drop-label">Drop here!</span></button>` : ''}
   <div class="bins" role="group" aria-label="Drop the item into a bin">
@@ -132,12 +131,13 @@ export function results(s, practice, best, coinsEarned = 0) {
   const right = s.answers.filter(a => a.correct).length, total = s.items.length;
   const stars = right === total ? 3 : right >= total * .75 ? 2 : right >= total * .5 ? 1 : 0;
   return `<section class="screen result-screen" aria-label="Round results">
+  ${sparkle()}
   <img class="results-tag" src="${A}tag-great.png" alt="">
   <h1 class="sr-only" tabindex="-1">Great job! ${rank(right, total)}</h1>
   <div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>
   ${picture('rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
-  <div class="bubble results-bubble">
-    <p class="results-total">You sorted<br><b>${right}/${total}</b> correctly!</p>
+  <div class="bubble pill results-bubble">
+    <p class="results-total">You sorted <b>${right}/${total}</b></p>
     <p class="results-rank">${rank(right, total)}</p>
     <p class="results-points">${s.score} points${practice ? '' : ` · Best ${best}`}${coinsEarned ? ` · +${coinsEarned} coins` : ''}</p>
   </div>
@@ -147,6 +147,7 @@ export function results(s, practice, best, coinsEarned = 0) {
     <div class="result-links">
       ${right < total ? '<button class="text-button" data-action="practice">Practise missed items</button>' : ''}
       <button class="text-button" data-action="review">Review my answers</button>
+      <button class="text-button" data-action="closet">Dress up Rocco</button>
     </div>
   </div>
 </section>`;
@@ -176,6 +177,9 @@ export function gate(g, packId) {
   <p class="small">This is a demo purchase. No money changes hands.</p></div>`;
 }
 
+/* Decorative stars scattered around the Great Job banner. */
+const sparkle = () => `<div class="sparkles" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<img class="sparkle s${i}" src="${A}star.png" alt="">`).join('')}</div>`;
+
 /* --------------------------------------------------------- Level complete */
 export function levelComplete(s, finishedLevel) {
   const { start, count } = { start: levels.slice(0, finishedLevel).reduce((n, l) => n + l.count, 0), count: levels[finishedLevel].count };
@@ -183,12 +187,13 @@ export function levelComplete(s, finishedLevel) {
   const stars = right === count ? 3 : right >= count * .6 ? 2 : 1;
   const next = levels[finishedLevel + 1];
   return `<section class="screen levelup-screen level-${finishedLevel}" aria-label="Level complete">
+  ${sparkle()}
   <img class="results-tag" src="${A}tag-great.png" alt="Great job!">
   <div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>
-  ${picture('rocco-cheer.png', 'Rocco cheering', 'results-rocco')}
-  <div class="bubble results-bubble">
-    <p class="results-total">Level ${finishedLevel + 1} clean!<br><b>${right}/${count}</b></p>
-    <p class="results-rank">Next: Level ${finishedLevel + 2} · ${next.name}</p>
+  ${picture('rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
+  <div class="bubble pill results-bubble">
+    <p class="results-total">Level ${finishedLevel + 1} clean! <b>${right}/${count}</b></p>
+    <p class="results-rank">Next up: ${next.name}</p>
   </div>
   <div class="result-actions">${artButton('next.png', 'Start the next level', 'level-next')}</div>
 </section>`;
