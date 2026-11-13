@@ -275,6 +275,6 @@ body.design-mode { padding-top: 64px; }
 .design-screens button { background: #3b4270 !important; }
 .design-bar button { background: var(--pink); color: #fff; border-radius: 999px; padding: 5px 12px; font-weight: 800; }
 .design-bar small { opacity: .75; font-weight: 600; width: 100%; }
-.design-mode .screen * { cursor: move !important; }
+.design-mode .screen * { cursor: move !important; animation: none !important; transition: none !important; }
 .design-selected { outline: 3px dashed var(--pink) !important; outline-offset: 2px; }
 .design-handle { position: fixed; width: 18px; height: 18px; background: var(--pink); border: 3px solid #fff; border-radius: 4px; z-index: 1001; cursor: nwse-resize; box-shadow: 0 2px 6px #0005; }

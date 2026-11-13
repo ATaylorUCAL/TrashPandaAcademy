@@ -6,12 +6,17 @@
    Layout values are percentages of the element's positioned parent, so they scale with the stage. */
 const KEY = 'tpa-design-layout-v1';
 const EDITABLE = [
-  '.home-logo', '.home-opener', '.home-actions', '.home-grownups', '.home-tools', '.edition-tag',
-  '.story-card', '.story-dots', '.story-skip',
-  '.howto-title', '.howto-steps', '.howto-bins', '.howto-actions',
-  '.hearts', '.level-pill', '.score', '.hud-exit', '.coach', '.coach-rocco', '.coach-q', '.coach-bubble', '.table', '.item-station', '.bins',
+  // most specific first, so a click picks the smallest piece
+  '.home-play', '.home-help', '.home-grownups .home-asset:first-child', '.home-grownups .home-asset:last-child',
+  '.home-tools .icon-button', '.home-tools .home-circle', '.home-logo', '.home-opener', '.edition-tag',
+  '.story-next', '.story-skip', '.story-dots', '.story-card',
+  '.howto-title', '.howto-steps li:nth-child(1)', '.howto-steps li:nth-child(2)', '.howto-steps li:nth-child(3)',
+  '.howto-bins > div:nth-child(1)', '.howto-bins > div:nth-child(2)', '.howto-bins > div:nth-child(3)', '.howto-play',
+  '.hearts', '.level-pill', '.score', '.hud-exit', '.coach-rocco', '.coach .dressed-rocco', '.coach-q', '.coach-bubble', '.table',
+  '.draggable-item', '.pickup-label', '.drop-bin.blue', '.drop-bin.green', '.drop-bin.black',
   '.feedback-tag', '.feedback-sub', '.feedback-rocco', '.feedback-bubble', '.feedback-action',
-  '.results-tag', '.results-stars', '.results-rocco', '.results-bubble', '.result-actions',
+  '.results-tag', '.results-stars', '.results-rocco', '.results-bubble',
+  '.result-actions .art-button:nth-of-type(1)', '.result-actions .art-button:nth-of-type(2)', '.result-links',
   '.closet-title', '.closet-preview', '.wardrobe', '.wallet-pill',
 ];
 export const loadLayout = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -48,8 +53,9 @@ export function startDesignMode(root) {
   document.body.append(bar);
   const handle = document.createElement('div'); handle.className = 'design-handle'; handle.hidden = true; document.body.append(handle);
 
+  const inner = (p) => { const pr = p.getBoundingClientRect(); return { left: pr.left + p.clientLeft, top: pr.top + p.clientTop, width: p.clientWidth, height: p.clientHeight }; };
   const pct = (el) => {
-    const p = el.offsetParent || el.parentElement, pr = p.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const p = el.offsetParent || el.parentElement, pr = inner(p), r = el.getBoundingClientRect();
     return { left: (r.left - pr.left) / pr.width * 100, top: (r.top - pr.top) / pr.height * 100, width: r.width / pr.width * 100, height: r.height / pr.height * 100 };
   };
   const record = (el, extra = {}) => {
@@ -60,6 +66,7 @@ export function startDesignMode(root) {
     saveLayout(layout);
   };
   const place = (el, box) => {
+    const parent = el.offsetParent; if (parent && !parent.classList.contains('screen') && getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
     el.style.position = 'absolute'; el.style.inset = 'auto'; el.style.transform = 'none'; el.style.margin = '0';
     el.style.left = box.left + '%'; el.style.top = box.top + '%'; el.style.width = box.width + '%'; el.style.height = box.height + '%';
   };
@@ -79,14 +86,17 @@ export function startDesignMode(root) {
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
     select(el);
+    // freeze siblings in a flex/grid row so moving one piece doesn't reflow the rest
+    const parent = el.parentElement, disp = getComputedStyle(parent).display;
+    if (/flex|grid/.test(disp)) { const sibs = [...parent.children].filter(c => c !== el && selectorOf(c)); const boxes = sibs.map(pct); sibs.forEach((c, i) => { place(c, boxes[i]); record(c); }); }
     const box = pct(el); place(el, box);
-    const p = el.offsetParent.getBoundingClientRect();
+    const p = inner(el.offsetParent);
     drag = { el, box, sx: e.clientX, sy: e.clientY, pw: p.width, ph: p.height, mode: 'move' };
     el.setPointerCapture(e.pointerId);
   }, true);
   handle.addEventListener('pointerdown', e => {
     if (!sel) return; e.preventDefault();
-    const p = sel.offsetParent.getBoundingClientRect();
+    const p = inner(sel.offsetParent);
     drag = { el: sel, box: pct(sel), sx: e.clientX, sy: e.clientY, pw: p.width, ph: p.height, mode: 'resize', ratio: sel.getBoundingClientRect().width / sel.getBoundingClientRect().height };
     handle.setPointerCapture(e.pointerId);
   });
