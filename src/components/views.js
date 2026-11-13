@@ -3,11 +3,11 @@ import { picture, artButton, iconButton, art, A } from './ui.js';
 import { avatar } from './closet.js';
 export { picture, artButton, iconButton } from './ui.js';
 
-export const binNames = { blue: 'Recycling', green: 'Compost', black: 'Garbage' };
+export const binNames = { blue: 'Recycling', green: 'Compost', black: 'Garbage', dropoff: 'Special drop-off' };
 export const levels = [
-  { name: 'Neighbourhood', count: 3 },
-  { name: 'Park', count: 4 },
-  { name: 'Clean Town', count: 5 },
+  { name: 'Neighbourhood', count: 5 },
+  { name: 'Park', count: 5 },
+  { name: 'Clean Town', count: 6 },
 ];
 export function levelOf(index) {
   let start = 0;
@@ -91,7 +91,10 @@ export function play(s, practice, outfit) {
   const q = s.items[s.index], done = s.phase === 'feedback', { level } = levelOf(s.index);
   if (done) return feedback(s, practice);
   const dressed = outfit?.hat !== 'classic' || outfit?.back !== 'none';
+  const { start, count } = levelOf(s.index), cleanliness = (s.index - start) / count;
+  const finalLevel = level === levels.length - 1;
   return `<section class="screen game-screen level-${level}" aria-label="Sorting game">
+  <div class="bg-dirty" style="opacity:${(1 - cleanliness).toFixed(2)}" aria-hidden="true"></div>
   ${hud(s, practice)}
   <div class="coach">
     ${dressed ? avatar(outfit, 'coach-rocco') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
@@ -105,6 +108,7 @@ export function play(s, practice, outfit) {
     <button class="draggable-item" id="sorting-item" aria-label="Pick up ${q.title}. Drag to a bin or tap a bin below." aria-describedby="drag-instructions"><img src="${q.asset}" alt="${q.title}" draggable="false"></button>
     <span class="pickup-label" id="drag-instructions">${q.description}</span>
   </div>
+  ${finalLevel ? `<button class="drop-bin dropoff" data-bin="dropoff" aria-label="Special drop-off. Keyboard 4."><span class="dropoff-sign"><b>Drop-off</b><small>not for any cart</small></span><span class="drop-label">Drop here!</span></button>` : ''}
   <div class="bins" role="group" aria-label="Drop the item into a bin">
     ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
   </div>
@@ -116,12 +120,9 @@ export function feedback(s) {
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
   return `<section class="screen feedback-screen ${correct ? 'correct' : 'incorrect'}" aria-label="Sorting feedback">
   <img class="feedback-tag" src="${tag}" alt="${correct ? 'Correct!' : 'Not quite!'}">
-  ${correct ? `<span class="feedback-sub">${s.lastAttempt.earned ? '+100 points' : 'You found its home!'}</span>` : ''}
   ${picture(correct ? 'rocco-cheer.png' : 'rocco-oops.png', 'Rocco ' + (correct ? 'celebrating' : 'encouraging you'), 'feedback-rocco')}
   <div class="bubble feedback-bubble" id="feedback" tabindex="-1" aria-label="Answer explanation">
-    <h2>${q.title} ➜ <em>${binNames[q.bin]}</em></h2>
-    <p>${correct ? 'Nice! ' : 'Almost! '}${q.explanation}</p>
-    <a href="${q.source}" target="_blank" rel="noopener noreferrer">City of Calgary rule ↗</a>
+    <p>${correct ? 'Nice! ' : 'Oops! '}${q.explanation}</p>
   </div>
   <div class="feedback-action">${correct ? artButton('next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : '<button class="pink-button retry-button" data-action="retry">Try again ↻</button>'}</div>
 </section>`;
@@ -173,4 +174,22 @@ export function gate(g, packId) {
   <p class="gate-q">${g.question}</p>
   <form class="gate-form" data-pack="${packId}"><input class="gate-input" name="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Your answer" required><button class="pink-button" type="submit">Check</button></form>
   <p class="small">This is a demo purchase. No money changes hands.</p></div>`;
+}
+
+/* --------------------------------------------------------- Level complete */
+export function levelComplete(s, finishedLevel) {
+  const { start, count } = { start: levels.slice(0, finishedLevel).reduce((n, l) => n + l.count, 0), count: levels[finishedLevel].count };
+  const right = s.answers.slice(start, start + count).filter(a => a.correct).length;
+  const stars = right === count ? 3 : right >= count * .6 ? 2 : 1;
+  const next = levels[finishedLevel + 1];
+  return `<section class="screen levelup-screen level-${finishedLevel}" aria-label="Level complete">
+  <img class="results-tag" src="${A}tag-great.png" alt="Great job!">
+  <div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>
+  ${picture('rocco-cheer.png', 'Rocco cheering', 'results-rocco')}
+  <div class="bubble results-bubble">
+    <p class="results-total">Level ${finishedLevel + 1} clean!<br><b>${right}/${count}</b></p>
+    <p class="results-rank">Next: Level ${finishedLevel + 2} · ${next.name}</p>
+  </div>
+  <div class="result-actions">${artButton('next.png', 'Start the next level', 'level-next')}</div>
+</section>`;
 }

@@ -1,4 +1,4 @@
-export const BINS = ['blue', 'green', 'black'];
+export const BINS = ['blue', 'green', 'black', 'dropoff'];
 export function shuffle(items, random = Math.random) {
  const copy = [...items];
  for (let i = copy.length - 1; i > 0; i--) {
@@ -9,7 +9,8 @@ export function shuffle(items, random = Math.random) {
 }
 export function createGame(items, random = Math.random) {
  if (!items.length) throw new Error('A game needs questions');
- return { items: shuffle(items, random), index: 0, answers: [], score: 0, streak: 0, bestStreak: 0, phase: 'question' };
+ const regular = items.filter(i => !i.boss), boss = items.filter(i => i.boss);
+ return { items: [...shuffle(regular, random), ...boss], index: 0, answers: [], score: 0, streak: 0, bestStreak: 0, phase: 'question' };
 }
 export function answer(state, bin) {
  if (state.phase !== 'question' || !BINS.includes(bin)) return state;

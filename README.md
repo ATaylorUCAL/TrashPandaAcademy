@@ -1,79 +1,78 @@
 # Trash Panda Academy 🦝
 
-A desktop-first, illustrated browser game. Updated November 11, 2026 around the supplied pitch board and asset sheet. The game keeps a 16:10 landscape stage as the browser resizes, rather than switching to a tall phone layout. A desktop browser window is the primary experience.
+**Rocco's first day on the job.** A browser game for kids aged 7–10: help an over-confident raccoon sort 16 everyday items into Calgary's blue, green and black carts (and learn that some things go to a drop-off instead). Built for ENTI 333 (Generative AI & Prompting), Haskayne School of Business, University of Calgary, Fall 2026.
 
-## Play locally
+![Home screen](docs/screens/home.png)
 
-Requires Node.js 20+. No packages, API keys or paid services are needed.
+## Play it
+
+**Live:** see the link in the repo description once GitHub Pages is enabled (Settings → Pages → Deploy from branch → `main` / root). Every asset path is relative, so it works from a repo subpath with no build step.
+
+**Locally** (Node 20+, no dependencies to install):
 
 ```sh
-npm start
+npm start          # serves http://localhost:4180
+npm test           # 19 automated tests (engine, data, drag, closet, wallet, levels)
 ```
 
-Open http://localhost:4180. Leave the server running while playing; stop it with Control+C. Mac users can double-click `Start Game.command` instead. Run commands from this folder. Use a server, not a `file://` double-click on index.html, because the game uses JavaScript modules.
+On a Mac you can also double-click `Start Game.command`.
 
-## Screens and controls
+## The game
 
-- **Home:** original logo, neighbourhood, cheering Rocco, pink Play button, How to Play and settings.
-- **Rocco’s Closet:** free headwear and backpack/wing selections, live preview, automatic local saving, and equipped accessories on Home and in the sorting scene. Feedback/results use the dedicated original reaction poses.
-- **Game:** drag the illustrated item from the wooden table onto a bin. The hovered bin highlights. Releasing outside all bins returns the item without changing score or consuming a turn.
-- Mouse, pen and touch use Pointer Events. Tap a bin or use keyboard keys **1 / 2 / 3** as alternatives. Escape cancels an active drag. Losing focus or a pointer cancellation also clears the drag.
-- One answer per item: correct = 100 points, incorrect = 0. Maximum 1,200. Feedback explains the answer and links to the City source. Next advances the round.
-- Feedback is a full scene with a large Rocco reaction and speech bubble.
-- Results use the medal pose and include replay, answer review, the Closet and missed-item practice.
-- Three visual stages: Neighbourhood Cleanup (items 1–4), Park Patrol (5–8), Town Heroes (9–12). This is scenery progression; questions are shuffled and do not imply escalating difficulty.
-- Settings provide optional sound effects. No timer. Back-to-home asks before discarding a round.
-- Only the best full-round score is saved locally. Practice does not overwrite it. The illustrated version uses a separate record from the old prototype.
+| Screen | What happens |
+|---|---|
+| Story | First-time players get a three-panel intro (Rocco's first day → chaos → "help me!"). Skippable; replayable from Settings. |
+| How to Play | Three picture steps (pick it up, drag it to a bin, learn why) plus the three cart rules. |
+| Levels | **Neighbourhood (5) → Park (5) → Clean Town (6)**. The street starts littered and cleans up as you sort. A level card with stars appears between levels. |
+| Sorting | Drag the item to a cart, tap a cart, or press **1 / 2 / 3** (**4** = drop-off on the final level). Rocco gives a clue; the item's *condition* matters (greasy vs clean pizza box). |
+| Feedback | Correct: +100 points, Rocco cheers, one-line rule. Wrong: Rocco winces, you try the same item again (no points for the correction). |
+| Boss round | The final item is a broken tablet: it belongs in **no** cart. A "Special drop-off" option appears on the last level. |
+| Results | Score, rank, stars, best score, **Practise missed items**, **Review my answers** (every rule with its City of Calgary source). |
+| Coins & Closet | 10 coins per correct answer. Coins buy hats and backpacks for Rocco in his Closet. *(Closet entry points are hidden until the no-cap Rocco art lands.)* |
+| Coin Shop | A **demonstration** of the monetization model: three coin packs behind an "ask a grown-up" sum. Nothing is ever charged. No ads anywhere. |
+| Grown-ups | For Teachers / For Parents panels explain what the game teaches, sources, and that no data is collected. |
 
-## Current item pack
+No account, no tracking, no analytics, no live AI call. Best score, outfit and coins are saved in the browser only.
 
-The user chose the **12 completed item illustrations** over the old quiz items. Under current Calgary guidance these are **eight recycling and four compost answers**. The black bin is a valid selectable distractor, but no supplied item has a correct garbage answer in this pack. Garbage artwork such as wipes or sponges is needed for a balanced future pack; answers have not been made inaccurate just to fill that category.
+## Why these rules are deterministic
 
-Each question states the condition, including an empty coffee cup with its lid removed and a pizza box with stuck-on food. See [SOURCES.md](docs/SOURCES.md), checked November 11, 2026. Independent student project; not City-affiliated.
+Waste-sorting answers must be *right*, so the game uses a hand-verified answer key (`src/data/questions.js`, audited in [docs/SOURCES.md](docs/SOURCES.md)) rather than asking a language model at runtime. Generative AI was used heavily to *build* the game (art, code, copy, docs); it is deliberately not used to *answer* inside it.
 
-## Files
+## Project map
 
 ```text
-index.html                       App shell and modal
-src/app.js                       Events, settings, persistence, screen transitions
-src/styles.css                   Home/game layout and responsive styles
-src/components/views.js          Home, game, help, feedback, results
-src/data/questions.js            Illustrated question pack and City URLs
-src/game/engine.js               Shuffle, scores, progression and ranks
-src/game/drag.js                 Pointer capture, drag ghost, drop hit-testing
-src/game/closet.js               Accessory catalogue and saved outfit validation
-src/components/closet.js         Closet UI and layered Rocco preview
-public/assets/production/        Copies of completed user artwork
-public/assets/production/manifest.json  Filename-to-source mapping
-public/assets/{items,bins,...}/  Earlier prototype artwork, unused by this version
-server.mjs                       Localhost-only preview server
-Start Game.command               Mac launcher
- tests/                          Automated checks (npm test)
-docs/                            Sources, provenance and testing record
-.github/workflows/test.yml       Tests on GitHub push/pull request
+index.html                 App shell, settings dialog
+server.mjs                 Tiny localhost static server (port 4180)
+src/app.js                 Screen state machine, events, persistence, sound
+src/components/views.js    Every screen's markup (home, story, how-to, game, feedback, level card, results, shop, gate)
+src/components/closet.js   Rocco's Closet + dressed-avatar rendering
+src/components/ui.js       Asset path helpers
+src/game/engine.js         Pure game logic: shuffle, answer, retry, advance, rank
+src/game/drag.js           Pointer drag-and-drop with keyboard/tap fallbacks
+src/game/wallet.js         Coin economy, prices, packs, grown-up gate
+src/game/closet.js         Outfit data
+src/data/questions.js      16 items: clue, correct cart, explanation, source
+src/dev/design.js          Design mode (open ?design): drag/resize any element, export layout JSON
+src/styles.css             One stylesheet; all sizes in % / cqw of the 7:5 stage
+public/assets/production/  Sprites referenced by the game (trimmed, web-sized)
+public/assets/art/         Full web-ready art pack (backgrounds, story panels, bubbles, UI)
+tests/                     node --test suites
+docs/                      SOURCES.md, TESTING.md, DEVELOPMENT.md, ASSETS.md, screenshots
 ```
 
-The previous source was preserved in the workspace's `work/previous-build/` before rebuilding. Original production assets were copied, never changed. No new image generation was used in this rebuild.
+## Edit or extend
 
-## Tests
+- **Add an item:** append to `src/data/questions.js` (clue, `bin`, explanation, source, asset). Levels are defined in `levels` at the top of `views.js`; adjust the counts to match the item total.
+- **Change scoring:** `src/game/engine.js`.
+- **Rearrange a screen:** open the game with `?design`, drag things where you want them, Export, and paste the JSON into the matching CSS block (values are percentages of the stage).
+- **Art:** `docs/ASSETS.md` has the prompts and the sprite inventory.
 
-```sh
-npm test
-```
+## Team and course
 
-Thirteen checks cover content assets, progression, scoring, repeat-answer protection, practice, shuffle, result views drop boundaries and saved outfit validation. See [TESTING.md](docs/TESTING.md) for actual browser checks and their limits.
+Trash Panda Academy was built by a six-person ENTI 333 team: product & creative, AI development, content, customer discovery, business, and documentation leads. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for how the AI tools were used and where humans overrode them.
 
-## GitHub-ready
+This is an independent student project, **not affiliated with or endorsed by the City of Calgary**. Rules are Calgary residential rules as of the dates in `docs/SOURCES.md`.
 
-No build step is required. Initialize a repository, commit this folder and connect a remote you own when ready. GitHub Pages can serve `main` / repository root. All URLs are relative. Nothing has been published. No open-source licence is selected.
+## Licence
 
-No analytics, logins, remote fonts, database or live AI calls. City source links need internet; gameplay uses local assets. Reload starts over. Only the best score persists.
-
-## Desktop revision
-
-Current screenshots: `docs/desktop-home.png`, `desktop-game.png`, `desktop-feedback.png`, `desktop-results.png`, `desktop-closet.png`. The local game is already web-based HTML/CSS/JavaScript; it can be statically hosted without a backend, but has not been published. Claude’s separate React project in Documents was not modified or merged.
-
-No real-money shop, ad flow, countdown or lives system was added. All Closet options are free. The earlier artwork and game source were preserved before this revision.
-
-### Compact mechanics update — November 12
-Wrong drops show Try again and return to the same item. Correct drops show Good job and unlock Next. Only first-try answers earn 100 points; corrections cannot inflate scores. Results explicitly count first-try answers, and missed-item practice remains separate from the saved full-round best. The desktop stage is capped at 1060px with tighter scene spacing. Rocco’s existing hat remains unchanged.
+MIT, see [LICENSE](LICENSE). Character and artwork were generated for this project; see `docs/ASSETS.md`.

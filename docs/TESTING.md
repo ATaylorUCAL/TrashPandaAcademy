@@ -1,46 +1,30 @@
-# November 11, 2026 rebuild verification
+# Testing
 
-## Automated: 10 passed
+## Automated (`npm test`, Node's built-in runner, 19 tests)
 
-`npm test` passes: 12 unique sourced illustrated items with existing assets; perfect score and progression; wrong-answer streak reset; duplicate/invalid answer protection; independent practice; shuffle integrity; rank thresholds; rendered question/source/review content; hit-testing all three bins including boundaries; ignoring gaps and outside drops.
+- **Data:** 16 unique items, every source on `calgary.ca`, every asset file exists, bin balance (9 blue / 4 green / 2 black / 1 drop-off), boss item last.
+- **Engine:** perfect round = 1600 points and ends after the last feedback; all-wrong round scores 0; retry keeps the item and never awards correction points; shuffle preserves all items; ranks.
+- **Drag:** drop-target hit testing and threshold.
+- **Closet:** outfit normalisation, equip/unequip, avatar markup.
+- **Wallet:** coins earned at 10 per correct answer, buying deducts once and unlocks, packs add coins, grown-up gate asks a sum.
+- **Levels:** 5 / 5 / 6 and index→level mapping.
 
-## Actual browser checks
+## Browser (headless Chrome via Playwright, run on every change)
 
-- Home uses the supplied logo, neighbourhood, cheering Rocco, pink Play, How to Play and settings artwork.
-- Real pointer drag from the table into recycling produced correct feedback and 100 points.
-- Real pointer drag into garbage for a recyclable produced incorrect feedback and zero points.
-- Drag outside every bin returned the item without consuming a turn or changing score. Fixed and rechecked the synthetic-click tap hint after a drag.
-- Completed all 12 items with one deliberate mistake: 11/12 and 1,100 points.
-- Practice included only the missed jar. Correct answer produced 1/1, 100 points, leaving full-round best at 1,100.
-- Keyboard sorting and Next worked through a complete round. Feedback makes background controls inert.
-- How to Play and settings open; Escape closes the modal.
-- Back-to-home confirmation supports both Keep playing and Go home.
-- Inspected desktop at 1280×800, phone at 390×844 and narrow phone at 320×740. No horizontal overflow or broken images in checked layouts. Preserved bin sprite proportions and increased small-screen art size.
-- No browser console warnings/errors during the completed gameplay checks.
-- Viewport override reset and home screen left open.
+A script plays a full round by brute force (tries carts until correct), opening every screen and screenshotting it: home → story (3 panels) → How to Play → Level 1 → Correct → Not Quite → level card → boss round with the drop-off sign → results → closet → coin shop → grown-up gate → purchase. The run reports any page errors (none at the time of writing).
 
-Current screenshots: `home-v2.png`, `game-v2.png`. Older screenshots are historical.
+## Manual checklist before the demo
 
-## Limits
+- [ ] Play start to finish on a laptop and on a phone (portrait).
+- [ ] Drag, tap and keys 1–4 all work on the same item.
+- [ ] Wrong answer → Try again → correct earns 0 points.
+- [ ] Settings: sound on/off, watch the story again, How to Play.
+- [ ] For Teachers / For Parents panels open and close.
+- [ ] Coin shop: tapping a pack opens the gate; wrong sum shakes; right sum adds coins; "Demo only" is visible.
+- [ ] Refresh: best score and coins persist; story does not replay.
 
-Pointer-based drag supports mouse, pen and touch in code. Tests used the browser's pointer automation; physical touchscreen and stylus testing remain unperformed. No exhaustive Safari/Firefox or screen-reader audit. Optional sound has not been listening-reviewed. Audience playtesting and question difficulty validation remain human tasks.
+## Known limits
 
-The finished item pack contains eight recycling and four compost answers, with garbage as a distractor. See SOURCES.md. Do not claim balanced coverage of all three waste streams.
-
-
-## Desktop-first + Closet revision
-
-- 13 automated checks passed, including invalid saved outfits, independent accessory slots and presence of every accessory file.
-- Inspected home, Closet, sorting, full-screen feedback and results at 1440×1000. The framed stage remains 16:10 and scales down in the browser side panel.
-- Equipped Blue Star Cap and Heart Backpack, returned home and reloaded. Both persisted and appeared in gameplay. Checked tiara and wing preview too.
-- Played a full round with one intentional error: 11/12, 1,100 points. Verified the level labels at items 5 and 9, and the review dialog.
-- A real pointer drag in the resized landscape stage produced correct feedback and 100 points.
-- No observed console warnings/errors.
-- Feedback and results retain the dedicated original reaction/medal art; equipped accessories appear on Home, Closet and Sorting.
-- Narrow windows scale down the desktop stage; this revision does not claim a phone-optimized reading or touch-target size.
-
-## November 12 compact retry update
-15 automated tests pass, including repeated retries, blocked advancement after incorrect drops, no duplicate scoring, and last-item completion. Browser checked at 1280×850: incorrect answer → retry same item → real pointer drag to correct bin → Good job → next item at zero points. Completed round: 11/12 first-try answers, 1100 points. Missed-item practice completed 1/1 at 100 points without changing the 1100 full-round best. Returned home. Screenshot: compact-feedback.png.
-
-## Reference composition pass — November 12
-Changed scene ratio to 7:5, centered and overlapped home elements, enlarged Rocco in feedback/results, stacked result actions, and filled the lower gameplay frame with bin artwork. Closet retains its wider layout. Verified actual pointer drag, full 1200-point round, retry and home navigation. Saved composition-home.png, composition-game.png, composition-feedback.png and composition-results.png. Mechanics unchanged.
+- Sponge and floss use placeholder SVGs until illustrated sprites arrive.
+- Hearts are a per-level accuracy display; there is no game-over state by design (ages 7–10).
+- Rules are Calgary residential rules as of the dates in `docs/SOURCES.md`.

@@ -1,13 +1,13 @@
 import { questions } from './data/questions.js';
 import { createGame, answer, advance, retry } from './game/engine.js';
-import { welcome, play, results, help, iconButton, story, storyBeats, howTo, shop, gate } from './components/views.js';
+import { welcome, play, results, help, iconButton, story, storyBeats, howTo, shop, gate, levelComplete, levelOf } from './components/views.js';
 import { normalizeWallet, earn, buy, addPack, makeGate, canBuy, prices } from './game/wallet.js';
 import { closet } from './components/closet.js';
 import { normalizeOutfit, selectAccessory } from './game/closet.js';
 import { attachDrag } from './game/drag.js';
 import { applyLayout, startDesignMode } from './dev/design.js';
 const main=document.querySelector('main'), modal=document.querySelector('#modal');
-let state=null,practice=false,sound=false,audio,best=0,screen='home',outfit=normalizeOutfit(null),storyStep=0;
+let levelDone=0;let state=null,practice=false,sound=false,audio,best=0,screen='home',outfit=normalizeOutfit(null),storyStep=0;
 const storyKey='tpa-story-seen-v1';let storySeen=false;try{storySeen=localStorage.getItem(storyKey)==='1';}catch{}
 try{outfit=normalizeOutfit(JSON.parse(localStorage.getItem('tpa-outfit-v1')));}catch{}
 const scoreKey='tpa-illustrated-best-v2';
@@ -19,7 +19,7 @@ const announce=text=>document.querySelector('#announcement').textContent=text;
 function canChoose(){return screen==='game'&&state?.phase==='question'&&!modal.open;}
 const clearDrag=attachDrag(main,{canDrag:canChoose,onDrop:choose,announce});
 function render(){clearDrag();announce('');renderScreen();applyLayout(main);}
-function renderScreen(){main.innerHTML=screen==='closet'?closet(outfit,wallet):screen==='story'?story(storyStep):screen==='howto'?howTo():!state?welcome(best,outfit):state.phase==='results'?results(state,practice,best,roundCoins):play(state,practice,outfit);}
+function renderScreen(){main.innerHTML=screen==='levelup'?levelComplete(state,levelDone):screen==='closet'?closet(outfit,wallet):screen==='story'?story(storyStep):screen==='howto'?howTo():!state?welcome(best,outfit):state.phase==='results'?results(state,practice,best,roundCoins):play(state,practice,outfit);}
 function start(items=questions,isPractice=false){screen='game';practice=isPractice;state=createGame(items);render();focus('#item-title');}
 function tone(correct){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime;[correct?523:330,correct?659:392].forEach((f,i)=>{const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.frequency.value=f;gain.gain.setValueAtTime(0,t+i*.13);gain.gain.linearRampToValueAtTime(.06,t+i*.13+.02);gain.gain.exponentialRampToValueAtTime(.001,t+i*.13+.22);osc.start(t+i*.13);osc.stop(t+i*.13+.23);});}catch{}}
 function choose(bin){if(!canChoose())return;const next=answer(state,bin);if(next===state)return;state=next;tone(state.lastAttempt.correct);render();focus('#feedback');}
@@ -33,12 +33,13 @@ function handle(e){const button=e.target.closest('button');if(!button)return;
  switch(button.dataset.action){
  case 'start':if(!storySeen){storyStep=0;screen='story';render();focus('#story-title');break;}start();break;
  case 'replay':start();break;
+ case 'level-next':screen='game';render();focus('#item-title');break;
  case 'story-next':storyStep=Math.min(storyBeats.length-1,storyStep+1);render();focus('#story-title');break;
  case 'story-skip':case 'story-done':storySeen=true;try{localStorage.setItem(storyKey,'1');}catch{}screen='howto';state=null;render();focus('.howto-title');break;
  case 'howto':if(modal.open)modal.close();screen='howto';state=null;render();focus('.howto-title');break;
  case 'story':if(modal.open)modal.close();storyStep=0;screen='story';state=null;render();focus('#story-title');break;
  case 'retry':state=retry(state);render();focus('#item-title');break;
- case 'next':state=advance(state);if(state.phase==='results'&&!practice){best=Math.max(best,state.score);try{localStorage.setItem(scoreKey,String(best));}catch{}roundCoins=Math.round(state.score/10);wallet=earn(wallet,state.score);saveWallet();}else if(state.phase==='results'){roundCoins=0;}render();focus(state.phase==='results'?'h1':'#item-title');break;
+ case 'next':{const before=levelOf(state.index).level;state=advance(state);if(state.phase==='question'&&!practice&&levelOf(state.index).level!==before){levelDone=before;screen='levelup';render();focus('.results-tag');break;}}if(state.phase==='results'&&!practice){best=Math.max(best,state.score);try{localStorage.setItem(scoreKey,String(best));}catch{}roundCoins=Math.round(state.score/10);wallet=earn(wallet,state.score);saveWallet();}else if(state.phase==='results'){roundCoins=0;}render();focus(state.phase==='results'?'h1':'#item-title');break;
  case 'home':modal.close();screen='home';state=null;render();focus('[data-action="start"]');break;
  case 'exit':openModal('<h2 id="modal-title">Back to home?</h2><p>This round will start over when you play again.</p><button class="pink-button" data-action="home">Go home</button><button class="text-button" data-action="close">Keep playing</button>');break;
  case 'practice':{const ids=new Set(state.answers.filter(a=>!a.correct).map(a=>a.id));start(questions.filter(q=>ids.has(q.id)),true);break;}
@@ -56,7 +57,7 @@ function handle(e){const button=e.target.closest('button');if(!button)return;
 main.addEventListener('click',handle);modal.addEventListener('click',handle);
 modal.addEventListener('submit',e=>{const form=e.target.closest('.gate-form');if(!form)return;e.preventDefault();const val=Number(new FormData(form).get('answer'));if(pendingGate&&val===pendingGate.gate.answer){wallet=addPack(wallet,pendingGate.pack);saveWallet();const added=wallet;pendingGate=null;openModal(`<h2 id="modal-title">Coins added!</h2><p>This was a <b>demo</b> purchase. You now have <b>${added.coins}</b> coins.</p><button class="pink-button" data-action="close">Done</button>`);if(screen==='closet')render();}else{form.querySelector('.gate-input').value='';form.classList.add('shake');announce('That answer was not right. Ask a grown-up to try again.');setTimeout(()=>form.classList.remove('shake'),400);}});
 main.addEventListener('click',e=>{if(e.target.closest('#sorting-item')&&canChoose()){announce('Item selected. Tap a bin, or press 1, 2 or 3.');document.querySelector('#drag-instructions').textContent='Now tap a bin!';}});
-document.addEventListener('keydown',e=>{if(!canChoose()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const bin={'1':'blue','2':'green','3':'black'}[e.key];if(bin){e.preventDefault();choose(bin);}});
+document.addEventListener('keydown',e=>{if(!canChoose()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const bin={'1':'blue','2':'green','3':'black','4':'dropoff'}[e.key];if(bin){e.preventDefault();choose(bin);}});
 render();
 // Design mode: jump to any screen without playing through.
 window.__tpaShow=name=>{modal.open&&modal.close();practice=false;

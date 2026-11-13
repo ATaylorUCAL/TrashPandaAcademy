@@ -143,4 +143,45 @@ export const questions = [
     "sourceTitle": "City of Calgary sorting guidance",
     "verifiedOn": "2026-11-11"
   }
+  ,{
+    "id": "wrapper",
+    "title": "Chip bag",
+    "description": "An empty, clean chip bag. Tricky one!",
+    "bin": "blue",
+    "explanation": "Since October 2026, empty chip bags and snack wrappers go in the blue cart.",
+    "quip": "New rule, new home!",
+    "asset": "public/assets/art/items/snack-wrapper.png",
+    "source": "https://www.calgary.ca/waste/what-goes-where/potato-chip-bags.html"
+  },
+  {
+    "id": "sponge",
+    "title": "Old kitchen sponge",
+    "description": "A worn-out scrubbing sponge.",
+    "bin": "black",
+    "explanation": "Old sponges and scrub pads can’t be recycled or composted. Black cart.",
+    "quip": "Thanks for your service, sponge.",
+    "asset": "public/assets/items/sponge.svg",
+    "source": "https://www.calgary.ca/uep/wrs/garbage-collection-information/residential-services/what-can-go-in-black-cart.html"
+  },
+  {
+    "id": "floss",
+    "title": "Dental floss",
+    "description": "Used floss and its little container.",
+    "bin": "black",
+    "explanation": "Dental floss goes in the black cart as garbage.",
+    "quip": "Clean teeth, clean sort.",
+    "asset": "public/assets/items/floss.svg",
+    "source": "https://www.calgary.ca/uep/wrs/garbage-collection-information/residential-services/what-can-go-in-black-cart.html"
+  },
+  {
+    "id": "tablet",
+    "title": "Old tablet",
+    "description": "Boss round! A broken tablet. None of the three carts?",
+    "bin": "dropoff",
+    "explanation": "Electronics never go in any cart. Take them to a drop-off or recycling depot.",
+    "quip": "Rocco’s paw print and all.",
+    "asset": "public/assets/art/items/tablet.png",
+    "source": "https://www.calgary.ca/waste/residential/what-cannot-go-in-blue-cart.html",
+    "boss": true
+  }
 ];
