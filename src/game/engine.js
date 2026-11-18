@@ -27,10 +27,17 @@ export function retry(state) {
  return { ...state, phase: 'question' };
 }
 export function advance(state) {
- if (state.phase !== 'feedback' || !state.lastAttempt?.correct) return state;
+ if (state.phase !== 'feedback' || (!state.lastAttempt?.correct && !state.campaign)) return state;
  return state.index + 1 === state.items.length ? { ...state, phase: 'results' } : { ...state, index: state.index + 1, lastAttempt: null, phase: 'question' };
 }
 export function rank(correct, total) {
  const ratio = correct / total;
  return ratio === 1 ? 'Master Trash Panda' : ratio >= .75 ? 'Neighbourhood Hero' : ratio >= .5 ? 'Sorting Scout' : 'Curious Cub';
+}
+
+export function restartLevel(state, startIndex) {
+ if (!Number.isInteger(startIndex) || startIndex < 0 || startIndex >= state.items.length) return state;
+ const previousIds = new Set(state.items.slice(0, startIndex).map(item => item.id));
+ const answers = state.answers.filter(a => previousIds.has(a.id));
+ return { ...state, index: startIndex, answers, score: answers.filter(a => a.correct).length * 100, streak: 0, lastAttempt: null, phase: 'question' };
 }

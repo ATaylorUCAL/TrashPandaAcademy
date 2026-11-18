@@ -1,0 +1,187 @@
+export const questions = [
+  {
+    "id": "banana",
+    "title": "Banana peel",
+    "description": "Just the peel. No fruit sticker.",
+    "bin": "green",
+    "explanation": "Fruit scraps go in the green cart. Remove fruit stickers first.",
+    "quip": "A snack for the compost crew.",
+    "asset": "public/assets/production/Item_01_Banana_Peel.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-green-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "pizza",
+    "title": "Food-covered pizza box",
+    "description": "Cardboard with stuck-on cheese and sauce.",
+    "bin": "green",
+    "explanation": "Food-covered pizza boxes go in the green cart. A clean box, or one with only a little grease, can be recycled.",
+    "quip": "Cheesy plot twist!",
+    "asset": "public/assets/production/Item_02_Pizza_Box.png",
+    "source": "https://www.calgary.ca/waste/what-goes-where/cardboard-pizza-boxes.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "bottle",
+    "title": "Empty water bottle",
+    "description": "An empty plastic drink bottle.",
+    "bin": "blue",
+    "explanation": "Empty plastic drink bottles can go in the blue cart. A bottle depot is another option for deposit containers.",
+    "quip": "Bottle, meet your new home.",
+    "asset": "public/assets/production/Item_03_Plastic_Water_Bottle.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "can",
+    "title": "Empty soda can",
+    "description": "A crushed aluminium can, with no drink left.",
+    "bin": "blue",
+    "explanation": "Empty metal drink cans go in the blue cart. Deposit cans can also be returned to a bottle depot.",
+    "quip": "Yes, we CAN!",
+    "asset": "public/assets/production/Item_04_Crushed_Soda_Can.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "apple",
+    "title": "Apple core",
+    "description": "The leftover core, without stickers.",
+    "bin": "green",
+    "explanation": "Apple cores are food scraps. Put them in the green cart.",
+    "quip": "Core-rect!",
+    "asset": "public/assets/production/Item_05_Apple_Core.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-green-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "cup",
+    "title": "Empty paper coffee cup",
+    "description": "An empty cup. Take the lid off before sorting.",
+    "bin": "blue",
+    "explanation": "Empty paper takeout cups go in the blue cart. Remove the lid and recycle it separately.",
+    "quip": "Coffee cup, sorted!",
+    "asset": "public/assets/production/Item_06_Coffee_Cup.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "cardboard",
+    "title": "Cardboard box",
+    "description": "An empty, clean cardboard box.",
+    "bin": "blue",
+    "explanation": "Flatten empty cardboard boxes and put them in the blue cart.",
+    "quip": "A fresh start for this box.",
+    "asset": "public/assets/production/Item_07_Cardboard_Box.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "paper",
+    "title": "Clean paper sheet",
+    "description": "Plain paper, with no food or chemicals on it.",
+    "bin": "blue",
+    "explanation": "Clean paper goes in the blue cart. Keep it separate from food scraps.",
+    "quip": "Paper has another chapter.",
+    "asset": "public/assets/production/Item_08_Paper_Sheet.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "yogurt",
+    "title": "Empty yogurt cup",
+    "description": "A clean plastic yogurt container.",
+    "bin": "blue",
+    "explanation": "Empty plastic yogurt containers go in the blue cart. Leave a plastic lid on a plastic container.",
+    "quip": "Yogurt this!",
+    "asset": "public/assets/production/Item_09_Yogurt_Cup.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "food",
+    "title": "Food scraps",
+    "description": "Leftover food, with all packaging removed.",
+    "bin": "green",
+    "explanation": "Food scraps go in the green cart. Remove wrappers and other packaging first.",
+    "quip": "Compost crew, coming through!",
+    "asset": "public/assets/production/Item_10_Food_Scraps.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-green-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "bag",
+    "title": "Empty plastic bag",
+    "description": "A clean, empty plastic shopping bag.",
+    "bin": "blue",
+    "explanation": "Calgary now accepts plastic bags and wrappers in the blue cart. Bags do not need to be bundled.",
+    "quip": "A new rule worth knowing.",
+    "asset": "public/assets/production/Item_11_Plastic_Bag.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  },
+  {
+    "id": "jar",
+    "title": "Empty glass jar",
+    "description": "A clean glass food jar, with the lid removed.",
+    "bin": "blue",
+    "explanation": "Empty glass food jars go in the blue cart. Remove the lid and recycle it separately.",
+    "quip": "A glass act!",
+    "asset": "public/assets/production/Item_12_Glass_Jar.png",
+    "source": "https://www.calgary.ca/waste/residential/what-can-go-in-blue-cart.html",
+    "sourceTitle": "City of Calgary sorting guidance",
+    "verifiedOn": "2026-11-11"
+  }
+  ,{
+    "id": "wrapper",
+    "title": "Chip bag",
+    "description": "An empty, clean chip bag. Tricky one!",
+    "bin": "blue",
+    "explanation": "Since October 2026, empty chip bags and snack wrappers go in the blue cart.",
+    "quip": "New rule, new home!",
+    "asset": "public/assets/art/items/snack-wrapper.png",
+    "source": "https://www.calgary.ca/waste/what-goes-where/potato-chip-bags.html"
+  },
+  {
+    "id": "sponge",
+    "title": "Old kitchen sponge",
+    "description": "A worn-out scrubbing sponge.",
+    "bin": "black",
+    "explanation": "Old sponges and scrub pads can’t be recycled or composted. Black cart.",
+    "quip": "Thanks for your service, sponge.",
+    "asset": "public/assets/production/Item_14_Cleaning_Sponge.png",
+    "source": "https://www.calgary.ca/uep/wrs/garbage-collection-information/residential-services/what-can-go-in-black-cart.html"
+  },
+  {
+    "id": "floss",
+    "title": "Dental floss",
+    "description": "Used floss and its little container.",
+    "bin": "black",
+    "explanation": "Dental floss goes in the black cart as garbage.",
+    "quip": "Clean teeth, clean sort.",
+    "asset": "public/assets/production/Item_15_Dental_Floss.png",
+    "source": "https://www.calgary.ca/uep/wrs/garbage-collection-information/residential-services/what-can-go-in-black-cart.html"
+  },
+  {
+    "id": "tablet",
+    "title": "Old tablet",
+    "description": "Boss round! A broken tablet. None of the three carts?",
+    "bin": "dropoff",
+    "explanation": "Electronics never go in any cart. Take them to a drop-off or recycling depot.",
+    "quip": "Rocco’s paw print and all.",
+    "asset": "public/assets/art/items/tablet.png",
+    "source": "https://www.calgary.ca/waste/residential/what-cannot-go-in-blue-cart.html",
+    "boss": true
+  }
+];

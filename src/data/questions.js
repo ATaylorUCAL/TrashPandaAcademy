@@ -148,7 +148,7 @@ export const questions = [
     "title": "Chip bag",
     "description": "An empty, clean chip bag. Tricky one!",
     "bin": "blue",
-    "explanation": "Since October 2026, empty chip bags and snack wrappers go in the blue cart.",
+    "explanation": "Empty, clean chip bags and snack wrappers go in Calgary’s blue cart.",
     "quip": "New rule, new home!",
     "asset": "public/assets/art/items/snack-wrapper.png",
     "source": "https://www.calgary.ca/waste/what-goes-where/potato-chip-bags.html"
