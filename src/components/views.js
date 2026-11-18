@@ -2,6 +2,7 @@ import {heartsLeft} from '../game/campaign.js';
 import { rank } from '../game/engine.js';
 import { picture, artButton, iconButton, art, A } from './ui.js';
 import { avatar } from './closet.js';
+import { heartsPill } from './campaign.js';
 export { picture, artButton, iconButton } from './ui.js';
 
 export const binNames = { blue: 'Recycling', green: 'Compost', black: 'Garbage', dropoff: 'Special drop-off' };
@@ -80,8 +81,8 @@ function heartsFor(s) {
 function hud(s, practice) {
   const { level, start, count } = levelOf(s.index), hearts = heartsFor(s);
   return `<header class="game-hud">
-    <div class="hearts" role="img" aria-label="${hearts} of 3 hearts">${[0, 1, 2].map(i => `<img src="${A}heart-full.png" class="${i < hearts ? '' : 'heart-lost'}" alt="">`).join('')}</div>
-    <div class="level-pill"><span>${s.quest?'Bonus: Rocco’s Kitchen':s.classroom?'Classroom challenge':practice ? 'Practice round' : `Level ${level + 1}: ${levels[level].name}`}</span>
+    ${heartsPill(hearts)}
+    <div class="level-pill"><span>${s.classroom?'Classroom challenge':practice ? 'Practice round' : `Level ${level + 1}: ${levels[level].name}`}</span>
       <div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${s.index-start}"><i style="width:${100 * (s.index-start) / count}%"></i></div>
       <small>Item ${s.index-start+1} of ${count}</small></div>
     <div class="score"><img src="${A}gold-star.png" alt=""><span>${s.score}</span><span class="sr-only">points</span></div>
@@ -95,7 +96,7 @@ export function play(s, practice, outfit) {
   const dressed = outfit?.hat !== 'classic' || outfit?.back !== 'none' || Number.isInteger(outfit?.badge);
   const { start, count } = levelOf(s.index), cleanliness = (s.index - start) / count;
   const finalLevel = level === levels.length - 1;
-  return `<section class="screen game-screen level-${level} ${s.quest?'kitchen-screen':''}" aria-label="Sorting game">
+  return `<section class="screen game-screen level-${level}" aria-label="Sorting game">
   <div class="bg-dirty" style="opacity:${(1 - cleanliness).toFixed(2)}" aria-hidden="true"></div>
   ${hud(s, practice)}
   <div class="coach">
@@ -141,7 +142,7 @@ export function results(s, practice, best, coinsEarned = 0) {
   <div class="bubble pill results-bubble">
     <p class="results-total">You sorted <b>${right}/${total}</b></p>
     <p class="results-rank">${rank(right, total)}</p>
-    <p class="results-points">${s.score} points${practice||s.quest ? '' : ` · Best ${best}`}${coinsEarned ? ` · +${coinsEarned} coins this level` : ''}</p>
+    <p class="results-points">${s.score} points${practice ? '' : ` · Best ${best}`}${coinsEarned ? ` · +${coinsEarned} coins this level` : ''}</p>
   </div>
   <div class="result-actions">
     ${artButton('new/Button_Go_to_Map_Green.png','Go to Map','map')}

@@ -40,9 +40,8 @@ test('coin refill restores three hearts once without erasing wrong answers',asyn
  assert.equal(refillHearts(r.state,r.wallet).wallet,r.wallet);
  const next=answer(advance(r.state),'dropoff');assert.equal(heartsLeft(next),2);
 });
-test('kitchen save values are bounded and map stars match level celebration',async()=>{
+test('map stars match the level celebration',async()=>{
  const {stageStars}=await import('../src/game/campaign.js');
- assert.equal(normalizeProgress({kitchenBest:999,kitchenComplete:true}).kitchenBest,5);
  assert.equal(stageStars(2,5),1);assert.equal(stageStars(3,5),2);assert.equal(stageStars(5,5),3);
 });
 test('new map renders valid locked and unlocked artwork',async()=>{

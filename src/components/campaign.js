@@ -1,9 +1,36 @@
-import {retryPanel} from './overhaul.js';
+import {retryPanel, ui} from './overhaul.js';
 import {picture,artButton,iconButton,A} from './ui.js';
 import {stages,unlocked,heartsLeft,stageStars} from '../game/campaign.js';
 import {consequenceFor} from '../data/consequences.js';
-export function mapView(progress,wallet={coins:0}){const done=progress.completed.includes(2);return `<section class="screen map-screen new-map ${done?'ceremony-open':''}" aria-label="Level Map"><h1 class="sr-only" tabindex="-1">Level Map</h1>${picture('map-v2/Level_Map_Title_Sign.png','','map-sign')}<div class="map-wallet">♥ ♥ ♥ &nbsp; 🪙 ${wallet.coins}</div>${stages.map((s,i)=>{const open=unlocked(progress,i),complete=progress.completed.includes(i);return `<button class="new-map-node" style="left:${10+i*9.4}%;top:40%;" data-level="${i}" aria-label="Level ${i+1}: ${s.name}${open?'':', locked'}">${picture('map-v2/Level_0'+(i+1)+'_'+(open?'Unlocked':'Locked')+'.png')}<span>${s.name}</span><div class="map-stars">${[1,2,3].map(n=>picture('map-v2/Star_'+(complete&&n<=stageStars(progress.best[i],s.ids.length)?'Earned_Gold':'Empty_Grey')+'.png')).join('')}</div></button>`;}).join('')}${[[65,45],[75,43],[88,31],[94,54],[83,69],[66,80],[48,81],[30,90]].map(([x,y],i)=>`<button class="map-hit" style="left:${x-3.5}%;top:${y-6}%;width:7%;height:13%" data-action="coming-soon" aria-label="${i===7?'Graduation':'Level '+(i+4)} · Coming soon"></button>`).join('')}<button class="map-hit" style="left:37%;top:18%;width:24%;height:53%" data-action="ceremony" aria-label="${done?'Watch award ceremony':'Award ceremony locked'}"></button>${artButton('map-v2/Button_Back_Purple.png','Back','home','new-map-back')}${artButton('map-v2/Button_Progress_Blue.png','My Progress','progress','map-progress')}</section>`;}
-export function consequenceView(s){const q=s.items[s.index],c=consequenceFor(q,s.lastAttempt.chosen),hearts=heartsLeft(s);return `<section class="screen consequence-screen" aria-label="Sorting consequence"><div class="consequence-picture" style="background-image:url('${A}new/${c.file}')"><img class="consequence-item" src="${q.asset}" alt="${q.title}" style="left:${c.x}%;top:${c.y}%;width:${c.width}%"></div><div class="consequence-dialog">${picture('new/'+c.manager,'The manager reacts','manager-reaction')}<div id="feedback" tabindex="-1"><h1>Hold up, Rocco!</h1><p class="manager-joke">${c.joke}</p><p class="sorting-rule"><b>${q.title}:</b> ${q.explanation}</p><small>${hearts} of 3 hearts left · ${hearts?'Let’s learn and keep going.':'Time for a fresh attempt.'}</small></div>${artButton('new/Button_Continue.png',hearts?'Continue':'See level result','next','consequence-next')}</div></section>`;}
+/* Level map: the illustrated town (levels 4–10, ceremony stage and Rocco are painted in)
+ * plus layered level buttons, sign and controls. Positions are % of the 16:9 map art,
+ * measured against the approved Level Map mockups. */
+const MAP_NODES = [[10, 39.5], [19.25, 39.5], [28.25, 39.4]];
+const COMING = [[65.3, 45.5, 'Level 4'], [75, 43.8, 'Level 5'], [88.1, 31, 'Level 6'], [93.1, 54, 'Level 7'], [83, 69, 'Level 8'], [66, 79.3, 'Level 9'], [47.9, 81.8, 'Level 10']];
+export const heartsPill = (n = 3) => `<div class="tpa-hearts" role="img" aria-label="${n} of 3 hearts">${[0, 1, 2].map(i => ui(i < n ? 'HUD__Icon_Heart_Active_Red' : 'HUD__Icon_Heart_Lost_Grey')).join('')}</div>`;
+export const coinCounter = (coins, cls = '') => `<button class="tpa-coins ${cls}" data-action="coins" aria-label="${coins} coins. Open the coin shop.">${ui('HUD__Counter_Coin_Blank')}<b>${coins}</b></button>`;
+export function mapView(progress, wallet = {coins: 0}) {
+  const done = progress.completed.includes(2), L = 'Level_Map_v2_Assets__';
+  const nodes = stages.map((s, i) => {
+    const open = unlocked(progress, i), n = progress.completed.includes(i) ? stageStars(progress.best[i], s.ids.length) : 0;
+    const [x, y] = MAP_NODES[i];
+    const art = open ? `${L}Level_Score_Variants__Level_0${i + 1}_${n}_Star${n === 1 ? '' : 's'}` : `${L}Level_0${i + 1}_Locked`;
+    return `<button class="tpa-node ${open ? '' : 'locked'}" style="left:${x}%;top:${y}%" data-level="${i}" ${open ? '' : 'aria-disabled="true"'} aria-label="Level ${i + 1}: ${s.name}${open ? `, ${n} of 3 stars` : ', locked'}">${ui(art)}</button>`;
+  }).join('');
+  const soon = COMING.map(([x, y, name]) => `<button class="tpa-hit" style="left:${x - 3.6}%;top:${y - 6.4}%;width:7.2%;height:12.8%" data-action="coming-soon" aria-label="${name}: coming soon"></button>`).join('') +
+    `<button class="tpa-hit" style="left:24%;top:62%;width:14%;height:30%" data-action="coming-soon" aria-label="Graduation: coming soon"></button>`;
+  return `<section class="screen tpa-map" aria-label="Level Map"><h1 class="sr-only" tabindex="-1">Level Map</h1>
+  ${ui(L + (done ? 'Level_Map_Final_Unlocked_Ceremony' : 'Level_Map_Final_Locked_Ceremony'), '', 'tpa-map-bg')}
+  ${ui('HUD__Trash_Panda_Academy_Logo_Primary', 'Trash Panda Academy', 'tpa-map-logo')}
+  ${ui(L + 'Level_Map_Title_Sign', '', 'tpa-map-sign')}
+  <div class="tpa-map-wallet">${heartsPill(3)}${coinCounter(wallet.coins)}</div>
+  ${soon}<button class="tpa-hit" style="left:36%;top:15%;width:26%;height:50%" data-action="ceremony" aria-label="${done ? 'Watch the award ceremony' : 'Award ceremony: locked until Level 3 is complete'}"></button>
+  ${nodes}
+  <button class="tpa-map-btn back" data-action="home" aria-label="Back">${ui(L + 'Button_Back_Purple')}</button>
+  <button class="tpa-map-btn prog-btn" data-action="progress" aria-label="My progress">${ui(L + 'Button_Progress_Blue')}</button>
+</section>`;
+}
+export function consequenceView(s){const q=s.items[s.index],c=consequenceFor(q,s.lastAttempt.chosen),hearts=heartsLeft(s);return `<section class="screen consequence-screen" aria-label="Sorting consequence"><div class="consequence-picture" style="background-image:url('${A}new/${c.file}')"><img class="consequence-item" src="${q.asset}" alt="${q.title}" style="left:${c.x}%;top:${c.y}%;height:${c.width}%"></div><div class="consequence-dialog">${picture('new/'+c.manager,'The manager reacts','manager-reaction')}<div id="feedback" tabindex="-1"><h1>Hold up, Rocco!</h1><p class="manager-joke">${c.joke}</p><p class="sorting-rule"><b>${q.title}:</b> ${q.explanation}</p><small>${hearts} of 3 hearts left · ${hearts?'Let’s learn and keep going.':'Time for a fresh attempt.'}</small></div>${artButton('new/Button_Continue.png',hearts?'Continue':'See level result','next','consequence-next')}</div></section>`;}
 export function gameOver(){return `<section class="screen gameover-new">${retryPanel()}</section>`;}
 const endingBeats=[
  ['Ending_01_Town_Awards_Celebration.png','A town-sized thank you!','“For helping our town sort smarter, Rocco—and the expert helping him—have earned our thanks!” says the mayor.'],

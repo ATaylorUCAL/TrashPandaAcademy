@@ -1,22 +1,185 @@
-import {A} from './ui.js';
-import {stages,stageStars,unlocked} from '../game/campaign.js';
-export const U=A+'ui-2026/';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const image=(file,alt='')=>`<img src="${U+file}" alt="${esc(alt)}" draggable="false">`;
-export const pos=(x,y,w,h)=>`left:${x}%;top:${y}%;width:${w}%;height:${h}%;`;
-export function control(folder,file,label,action,x,y,w,h,attr=''){return `<button class="ui-control" style="${pos(x,y,w,h)}" ${attr||`data-action="${action}"`} aria-label="${esc(label)}">${image(folder+'/'+file)}</button>`;}
-export function panel(folder,file,label,content='',ratio='1536/1024'){return `<section class="ui-panel" style="aspect-ratio:${ratio}" aria-label="${esc(label)}"><h2 id="modal-title" class="sr-only">${esc(label)}</h2>${image(folder+'/'+file)}${control(folder,'Button_Close_X.png','Close','close',86,15,8,12)}${content}</section>`;}
-export function pausePanel(){const f='Pause Menu Popup';return panel(f,'Popup_Pause_Menu_Base.png','Paused',[['Button_Resume_Pink.png','Resume','close'],['Button_Restart_Level.png','Restart level','restart-current'],['Button_Go_to_Map.png','Go to Map','map'],['Button_Settings.png','Settings','settings']].map(([file,label,a],i)=>control(f,file,label,a,44,35+i*12.5,38,12)).join(''));}
-export function exitPanel(){const f='Back to Home Popup';return panel(f,'Popup_Back_to_Home_Base.png','Back to Home? This attempt will start over. Earned badges and coins stay saved.',control(f,'Button_Home_Purple.png','Home','home',35,57,49,15)+control(f,'Button_Keep_Playing_Pink.png','Keep Playing','close',35,74,49,15));}
-export function comingPanel(){const f='Coming Soon Popup';return panel(f,'Popup_Coming_Soon_Base.png','Coming Soon! This level is under construction.',control(f,'Button_Got_It.png','Got it','close',38,70,26,14));}
-export function insufficientPanel(cost,coins){const f='Not Enough Coins Popup';return panel(f,'Popup_Not_Enough_Coins_Base.png',`Not enough coins. This costs ${cost} coins and you have ${coins}.`,`<b class="ui-value" style="${pos(45,39,10,7)}">${cost}</b><b class="ui-value" style="${pos(82,39,11,7)}">${coins}</b>`+control(f,'Button_Coin_Shop.png','Coin Shop','coins',34,66,27,15)+control(f,'Button_Keep_Sorting.png','Keep Sorting','close',62,66,30,15),'1586/992');}
-export function retryPanel(){const f='Fresh Start Retry Popup';return panel(f,'Popup_Fresh_Start_Base_Clean.png','Three mistakes. Restart with three hearts. Coins and badges are saved.',control(f,'Button_Restart_Level.png','Restart level','restart-current',39,61,46,14)+control(f,'Button_Watch_Demo_Ad_Refill_Hearts.png','Watch demo ad and refill hearts','demo-ad',31,76,33,12)+control(f,'Button_Go_to_Map.png','Go to map','map',64,76,29,12)).replace('data-action="close"','data-action="map"');}
-export function coinPanel(wallet){const f='Coin Shop Popup';return panel(f,'Popup_Coin_Shop_Base_Clean.png','Coin shop. Demo only. Nothing is charged.',`<strong class="ui-value ink" style="${pos(41,22,24,6)}">You have ${wallet.coins} coins</strong>`+['100_Coins_099','300_Coins_249_Best_Value','800_Coins_499'].map((n,i)=>control(f,'Button_'+n+'.png',[100,300,800][i]+' demo coins','',32+i*20,32,19,35,`data-pack="${['small','medium','large'][i]}"`)).join(''));}
-export function teachersPanel(){const f='For Teachers Popup';return panel(f,'Popup_For_Teachers_Base.png','For Teachers',control(f,'Button_Exit_to_Home.png','Exit to home','home',17,77,35,13)+control(f,'Button_Resume_Green.png','Resume','close',54,77,32,13)+`<button class="ui-control ui-text" style="${pos(41,67,42,8)}" data-action="classroom">Classroom · Create or join a class</button>`);}
-export function awardLockedPanel(){const f='Award Ceremony Locked Popup';return panel(f,'Popup_Award_Ceremony_Locked_Base_Clean.png','Complete Level 3 to unlock the Award Ceremony',control(f,'Button_Keep_Playing.png','Keep playing','map',25,81,51,13),'1024/1024');}
-export function howtoScreen(){const f='How to Play UI';return `<section class="screen howto-new" aria-label="How to Play"><h1 class="sr-only howto-title" tabindex="-1">How to Play: pick up an item, sort it, learn and improve. Three hearts per level.</h1>${image(f+'/How_to_Play_Base_Clean.png')}${control(f,'Button_Back_Arrow.png','Back','home',3,3,8,12)}${control(f,'Button_Play.png','Play','start',36,83,29,14)}</section>`;}
-export const achievements=[{id:'rookie',name:'Recycling Rookie',file:'Recycling_Rookie',goal:10},{id:'compost',name:'Compost Champ',file:'Compost_Champ',goal:5}];
-export function achievementPanel(p){const f='Achievement Gallery Layered';return panel(f,'Achievement_Gallery_Base.png','Two achievements',`<div class="achievement-two">${achievements.map(a=>`<div>${image(f+'/'+a.file+'_'+(p.achievements.includes(a.id)?'Completed':'Locked')+'.png',a.name)}<span>${Math.min(p.stats[a.id],a.goal)} / ${a.goal}</span></div>`).join('')}</div><strong class="gallery-total">${p.achievements.length} / 2 unlocked</strong>`,'1672/941');}
-export function progressPanel(p){const f='Progress Dashboard Layered';const stars=stages.reduce((n,s,i)=>n+(p.completed.includes(i)?stageStars(p.best[i],s.ids.length):0),0);return panel(f,'Progress_Dashboard_Base.png','My Progress',`<strong class="ui-value ink" style="${pos(35,21,10,7)}">${stars} / 9</strong><strong class="ui-value ink" style="${pos(55,21,11,7)}">${p.achievements.length} / 2</strong><div class="progress-levels">${stages.map((s,i)=>`<button data-level="${i}" ${unlocked(p,i)?'':'disabled'}><b>${i+1} · ${s.name}</b><span>${p.completed.includes(i)?'★'.repeat(stageStars(p.best[i],s.ids.length)):'Not completed'}</span></button>`).join('')}</div><div class="progress-achievements">${achievements.map(a=>image(f+'/Achievement_'+a.file+'_'+(p.achievements.includes(a.id)?'Checked':'Locked')+'.png',a.name)).join('')}<button class="text-button" data-action="achievements">View both achievements</button></div><div class="learning-goals"><b>Learning goals</b>${['Identify recyclables','Sort into the right bins','Understand compost'].map((v,i)=>`<p>${p.completed.includes(i)?'✓':'○'} ${v}</p>`).join('')}</div>`,'1672/941');}
-export function settingsPanel(music,sound){const f='Compact Settings UI/v2-separated';return panel(f,'Settings_Panel_Blank.png','Settings',`<div class="new-settings"><button data-action="music">Music ${image(f+'/Toggle_'+(music?'ON':'OFF')+'.png',music?'On':'Off')}</button><button data-action="sound">Sound effects ${image(f+'/Toggle_'+(sound?'ON':'OFF')+'.png',sound?'On':'Off')}</button><button data-action="fullscreen">Fullscreen ↗</button><button data-action="story">Watch story again</button><button data-action="reset-prompt">Reset player progress</button></div>`+control(f,'Button_Reset_to_Default.png','Reset settings to default','settings-default',22,80,26,10)+control(f,'Button_Save_Changes.png','Save changes','close',52,80,26,10),'1760/900');}
-export function classPanel(room,joinUrl='',message=''){const f='Teacher Leaderboard Popup';return panel(f,'Popup_Teacher_Leaderboard.png','Teacher Leaderboard',`<div class="class-content">${room?`<div class="class-code">Class code <b>${esc(room.code)}</b><small>Open ${esc(joinUrl)} on the same Wi-Fi</small></div><div class="class-rows">${room.players.length?room.players.map((p,i)=>`<div><b>${i+1}</b><span>${esc(p.name)}</span><strong>${p.completed}/3 levels<small>${Math.floor(p.elapsed/60)}:${String(p.elapsed%60).padStart(2,'0')}</small></strong></div>`).join(''):'<p>Waiting for players to join…</p>'}</div>`:`<h3>Create or join a classroom</h3><button class="pink-button" data-action="class-create">Create class · Teacher</button><form class="class-join"><label>Class code <input name="code" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"></label><button class="pink-button" type="submit">Join class · Player</button></form><p>Use this game’s address on each device on the same Wi-Fi.</p>`}<p role="status">${esc(message)}</p></div>`);}
+/* Trash Panda Academy — layered popup art.
+ *
+ * Each popup is a clean base image with separate buttons placed on top. Every
+ * position below is a percentage of the trimmed base image, measured against the
+ * approved mockups (template matching + the empty button slots drawn in the base
+ * art). Change a number here and the button moves the same way in every browser.
+ */
+import {stages, stageStars, unlocked} from '../game/campaign.js';
+
+export const UI = 'public/assets/ui/';
+export const U = UI; // older imports
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+export const ui = (slug, alt = '', cls = '') => `<img src="${UI + slug}.webp" alt="${esc(alt)}" ${cls ? `class="${cls}"` : ''} draggable="false">`;
+export const pos = (l, t, w, h) => `left:${l}%;top:${t}%;width:${w}%;${h == null ? '' : `height:${h}%;`}`;
+
+/* Panel table. ar = base width / height. f = width as a share of the game frame.
+ * x = close button [centre-x %, centre-y %, width %] — sits on the panel corner like the mockups. */
+const PANELS = {
+  pause:    {base: 'Pause_Menu_Popup__Popup_Pause_Menu_Base', ar: 1279 / 973, f: .70, x: [92.2, 21.6, 8.7], close: 'Pause_Menu_Popup__Button_Close_X'},
+  home:     {base: 'Back_to_Home_Popup__Popup_Back_to_Home_Base', ar: 1311 / 1005, f: .64, x: [92, 25.5, 9.5], close: 'Back_to_Home_Popup__Button_Close_X'},
+  coming:   {base: 'Coming_Soon_Popup__Popup_Coming_Soon_Base', ar: 1303 / 904, f: .74, x: [89.7, 21, 8.6], close: 'Coming_Soon_Popup__Button_Close_X'},
+  retry:    {base: 'Fresh_Start_Retry_Popup__Popup_Fresh_Start_Base_Clean', ar: 1400 / 935, f: .84, x: [93.1, 14.7, 8.6], close: 'Fresh_Start_Retry_Popup__Button_Close_X'},
+  broke:    {base: 'Not_Enough_Coins_Popup__Popup_Not_Enough_Coins_Base', ar: 1400 / 860, f: .74, x: [89.8, 20.7, 8.6], close: 'Not_Enough_Coins_Popup__Button_Close_X'},
+  shop:     {base: 'Coin_Shop_Popup__Popup_Coin_Shop_Base_Clean', ar: 1400 / 937, f: .86, x: [93.9, 12.7, 7.6], close: 'Coin_Shop_Popup__Button_Close_X'},
+  award:    {base: 'Award_Ceremony_Locked_Popup__Popup_Award_Ceremony_Locked_Base_Clean', ar: 1147 / 1075, f: .56, x: [91.1, 17.5, 9.5], close: 'Award_Ceremony_Locked_Popup__Button_Close_X'},
+  settings: {base: 'Compact_Settings_UI__v2-separated__Settings_Panel_Blank', ar: 1400 / 766, f: .70, x: [89.5, 18.5, 9.5], close: 'Compact_Settings_UI__v2-separated__Button_Close_X'},
+  progress: {base: 'Progress_Dashboard_Layered__Progress_Dashboard_Base', ar: 1400 / 805, f: .94, x: [93.2, 12.6, 6.9], close: 'Progress_Dashboard_Layered__Button_Close_X'},
+  achieve:  {base: 'Achievement_Gallery_Layered__Achievement_Gallery_Base', ar: 1400 / 803, f: .94, x: [93.2, 12.6, 6.9], close: 'Achievement_Gallery_Layered__Button_Close_X'},
+  teachers: {base: 'For_Teachers_Popup__Popup_For_Teachers_Base', ar: 1359 / 1086, f: .70, x: [93.5, 14, 8.6], close: 'For_Teachers_Popup__Button_Close_X'},
+  class:    {base: 'Teacher_Leaderboard_Popup__Popup_Teacher_Leaderboard', ar: 1375 / 985, f: .76, x: [90.2, 17.6, 7.4], close: 'Teacher_Leaderboard_Popup__Button_Close_X'},
+  gate:     {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Ask_Grown_Up_Blank', ar: 1400 / 890, f: .70, x: [91.5, 14.2, 8.4], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
+  added:    {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Coins_Added_Blank', ar: 1400 / 807, f: .66, x: [91.5, 23.2, 8.4], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
+};
+
+/** One layered button. box = [left, top, width, height] in % of the panel. */
+export function control(slug, label, action, box, attr = '') {
+  const [l, t, w, h] = box;
+  return `<button class="pz-ctl" style="${pos(l, t, w, h)}" ${attr || `data-action="${action}"`} aria-label="${esc(label)}">${ui(slug)}</button>`;
+}
+
+/** A complete popup. closeAction lets a panel's X do something other than close (game over → map). */
+export function panel(id, label, content = '', {closeAction = 'close'} = {}) {
+  const p = PANELS[id], [cx, cy, w] = p.x;
+  const x = `<button class="pz-ctl pz-x" style="${pos(cx - w / 2, cy - (w * p.ar) / 2, w)}" data-action="${closeAction}" aria-label="Close">${ui(p.close)}</button>`;
+  return `<section class="pz-panel pz-p-${id}" style="--ar:${p.ar.toFixed(4)};--f:${p.f}" role="document" aria-label="${esc(label)}"><h2 id="modal-title" class="sr-only">${esc(label)}</h2>${ui(p.base, '', 'pz-base')}${content}${x}</section>`;
+}
+
+const text = (box, html, cls = '') => `<div class="pz-text ${cls}" style="${pos(...box)}">${html}</div>`;
+
+/* ------------------------------------------------------------ Popups */
+export function pausePanel() {
+  const f = 'Pause_Menu_Popup__';
+  return panel('pause', 'Paused', [
+    ['Button_Resume_Pink', 'Resume', 'close'], ['Button_Restart_Level', 'Restart level', 'restart-current'],
+    ['Button_Go_to_Map', 'Go to map', 'map'], ['Button_Settings', 'Settings', 'settings'],
+  ].map(([s, label, a], i) => control(f + s, label, a, [43, 35.2 + i * 13.4, 46, 12.6])).join(''));
+}
+
+export function exitPanel() {
+  const f = 'Back_to_Home_Popup__';
+  return panel('home', 'Back to Home? This attempt will start over. Earned badges and coins stay saved.',
+    control(f + 'Button_Home_Purple', 'Home', 'home', [33.5, 57, 54.5, 15.5]) +
+    control(f + 'Button_Keep_Playing_Pink', 'Keep playing', 'close', [33.5, 75, 54.5, 15.5]));
+}
+
+export function comingPanel() {
+  return panel('coming', 'Coming Soon! This level is under construction. Rocco and the team are building something awesome here.',
+    control('Coming_Soon_Popup__Button_Got_It', 'Got it', 'close', [35.5, 76.5, 31, 15]));
+}
+
+export function retryPanel() {
+  const f = 'Fresh_Start_Retry_Popup__';
+  return panel('retry', 'Fresh start? That is three mistakes. Your coins and badges are safe. Restart this level with three full hearts.',
+    control(f + 'Button_Restart_Level', 'Restart level', 'restart-current', [38.8, 61, 47, 15]) +
+    control(f + 'Button_Watch_Demo_Ad_Refill_Hearts', 'Watch demo ad and refill hearts', 'demo-ad', [30.5, 76.6, 33.6, 12.6]) +
+    control(f + 'Button_Go_to_Map', 'Go to map', 'map', [64.6, 76.6, 29.2, 12.6]), {closeAction: 'map'});
+}
+
+export function insufficientPanel(cost, coins) {
+  const f = 'Not_Enough_Coins_Popup__';
+  return panel('broke', `Not enough coins. This costs ${cost} coins and you have ${coins}.`,
+    text([45, 40.6, 9.8, 7.6], `<b>${cost}</b>`, 'pz-chip') + text([82.5, 40.6, 11.3, 7.6], `<b>${coins}</b>`, 'pz-chip') +
+    control(f + 'Button_Coin_Shop', 'Coin shop', 'coins', [28.9, 66.5, 30.4, 14.6]) +
+    control(f + 'Button_Keep_Sorting', 'Keep sorting', 'close', [61.6, 66.5, 31.3, 14.6]));
+}
+
+export function coinPanel(wallet) {
+  const f = 'Coin_Shop_Popup__';
+  return panel('shop', `Coin shop. You have ${wallet.coins} coins. Demo only, nothing is ever charged.`,
+    text([37.5, 21.3, 29.5, 8], `You have <b>${wallet.coins}</b> coins`, 'pz-balance') +
+    [['Button_100_Coins_099', 'small', '100 coins for $0.99', [31.2, 32.4, 18.8, 38]],
+     ['Button_300_Coins_249_Best_Value', 'medium', '300 coins for $2.49, best value', [50.8, 30.6, 21.7, 40.6]],
+     ['Button_800_Coins_499', 'large', '800 coins for $4.99', [73.3, 32.4, 19.5, 37.6]]]
+      .map(([s, pack, label, box]) => control(f + s, label + ' (demo)', '', box, `data-pack="${pack}"`)).join(''));
+}
+
+export function gatePanel(g, packId) {
+  return panel('gate', 'Ask a grown-up. To continue, a parent or teacher answers.',
+    text([9, 39.5, 82, 22], `<span class="pz-question">${esc(g.question)}</span>`) +
+    `<form class="gate-form pz-gate" data-pack="${packId}"><input class="gate-input" style="${pos(17.2, 67.6, 33.6, 14.4)}" name="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Your answer" required>` +
+    `<button class="pz-ctl gate-check" type="submit" style="${pos(54, 66, 30, 17)}" aria-label="Check answer">${ui('Parent_Gate_and_Coin_Success_Popups__Button_Check')}</button></form>`);
+}
+
+export function coinsAddedPanel(coins) {
+  return panel('added', `Coins added! This was a demo purchase. You now have ${coins} coins.`,
+    text([64.5, 36.5, 18, 9.4], `<b>${coins}</b>`, 'pz-chip pz-chip-light') +
+    control('Parent_Gate_and_Coin_Success_Popups__Button_Go_to_Closet', 'Go to closet', 'closet', [30, 56, 40, 21]));
+}
+
+export function teachersPanel() {
+  return panel('teachers', 'For Teachers',
+    `<button class="pz-ctl pz-slot-text" style="${pos(14.6, 76.3, 35, 11.4)}" data-action="classroom">Classroom demo ▸</button>` +
+    control('For_Teachers_Popup__Button_Resume_Green', 'Resume', 'close', [51.6, 75.6, 36.4, 12.6]));
+}
+
+export function awardLockedPanel() {
+  return panel('award', 'Award Ceremony locked. Complete Level 3 to unlock the Award Ceremony and receive your eco award.',
+    control('Award_Ceremony_Locked_Popup__Button_Keep_Playing', 'Keep playing', 'close', [25.5, 83, 49, 12.5]));
+}
+
+export function settingsPanel(music, sound) {
+  const f = 'Compact_Settings_UI__v2-separated__';
+  const row = (top, icon, label, action, on) => `<div class="pz-row" style="${pos(6, top, 88, 16.5)}"><span class="pz-row-icon" aria-hidden="true">${icon}</span><span class="pz-row-label">${label}</span>` +
+    `<button class="pz-toggle" data-action="${action}" role="switch" aria-checked="${on}" aria-label="${label}">${ui(f + 'Toggle_' + (on ? 'ON' : 'OFF'))}</button></div>`;
+  return panel('settings', 'Settings',
+    row(34, '♫', 'Music', 'music', music) + row(52.5, '🔊', 'Sound Effects', 'sound', sound) +
+    control(f + 'Button_Reset_to_Default', 'Reset to default', 'settings-default', [6.5, 72, 42, 16]) +
+    control(f + 'Button_Save_Changes', 'Save changes', 'close', [51.5, 72, 42, 16]));
+}
+
+/* ------------------------------------------------------------ How to play (full screen) */
+export function howtoScreen() {
+  const f = 'How_to_Play_UI__';
+  return `<section class="screen howto-new" aria-label="How to Play"><h1 class="sr-only howto-title" tabindex="-1">How to Play: pick up an item, sort it, learn and improve. Three hearts per level.</h1>${ui(f + 'How_to_Play_Base_Clean', '', 'pz-base')}` +
+    control(f + 'Button_Back_Arrow', 'Back', 'home', [2.4, 2.4, 6.6, 10.6]) + control(f + 'Button_Play', 'Play', 'start', [35.6, 83.6, 28.6, 14.6]) + `</section>`;
+}
+
+/* ------------------------------------------------------------ Progress + achievements */
+export const achievements = [{id: 'rookie', name: 'Recycling Rookie', file: 'Recycling_Rookie', goal: 10}, {id: 'compost', name: 'Compost Champ', file: 'Compost_Champ', goal: 5}];
+const starsFor = (p, i) => p.completed.includes(i) ? stageStars(p.best[i], stages[i].ids.length) : 0;
+
+export function progressPanel(p) {
+  const f = 'Progress_Dashboard_Layered__';
+  const total = stages.reduce((n, _, i) => n + starsFor(p, i), 0), done = p.completed.length;
+  const summary = ['Summary_Level_1_Rookie_Collector', 'Summary_Level_1_Rookie_Collector', 'Summary_Level_2_Trash_Panda_Trainee', 'Summary_Level_3_Clean_Town_Champion'][done];
+  const rows = stages.map((s, i) => {
+    const open = unlocked(p, i), n = starsFor(p, i), top = 48.6 + i * 12.2;
+    const file = open ? `Level_${i + 1}_${Math.min(n, 2)}_Stars_Checked` : `Level_${i + 1}_Locked`;
+    const third = n === 3 ? `<img class="pz-third-star" src="${UI}Level_Map_v2_Assets__Star_Earned_Gold.webp" alt="">` : '';
+    return `<button class="pz-ctl pz-level-row" style="${pos(3.2, top, 30, 9.2)}" ${open ? `data-level="${i}"` : 'disabled'} aria-label="Level ${i + 1}: ${s.name}${open ? `, ${n} of 3 stars` : ', locked'}">${ui(f + file)}${third}</button>`;
+  }).join('');
+  const ach = achievements.map((a, i) => `<div class="pz-img" style="${pos(35.6, 48 + i * 12.2, 30, 10)}">${ui(f + `Achievement_${a.file}_${p.achievements.includes(a.id) ? 'Checked' : 'Locked'}`, a.name)}</div>`).join('');
+  return panel('progress', 'My Progress',
+    text([33.6, 21.4, 11, 6], `${total} / 9`, 'pz-stat') + text([55.6, 21.4, 11, 6], `${p.achievements.length} / 2`, 'pz-stat') +
+    `<div class="pz-img" style="${pos(69.6, 14.6, 25.4)}">${ui(f + summary, `Level ${Math.max(1, done)} summary`)}</div>` +
+    rows + ach +
+    control(f + 'Button_View_Full_Map', 'View full map', 'map', [5.4, 84, 25, 9]) +
+    control(f + 'Button_View_All_Achievements', 'View all achievements', 'achievements', [36.4, 84.5, 28.4, 8.2]));
+}
+
+export function achievementPanel(p) {
+  const f = 'Achievement_Gallery_Layered__';
+  return panel('achieve', `All achievements: ${p.achievements.length} of 2 unlocked`,
+    achievements.map((a, i) => `<div class="pz-img" style="${pos(4.3 + i * 31.7, 33.3, 29.6)}">${ui(f + a.file + '_' + (p.achievements.includes(a.id) ? 'Completed' : 'Locked'), a.name + (p.achievements.includes(a.id) ? ' completed' : `: ${Math.min(p.stats[a.id], a.goal)} of ${a.goal}`))}</div>`).join(''));
+}
+
+/* ------------------------------------------------------------ Classroom demo (presentation only) */
+const board = [['SunnyFox', '🦊', '2:14'], ['BravePenguin', '🐧', '2:37'], ['CleverBunny', '🐰', '2:49'], ['KindBear', '🐻', '3:11'], ['SteadyKoala', '🐨', '3:26']];
+export function classPanel(step = 0) {
+  const steps = [
+    `<div class="pz-class-card"><small>Step 1 · Teacher</small><h3>Share your class code</h3><div class="pz-code" aria-label="Class code R O C C O 1 0 1">ROCCO-101</div><p>Put it on the board. Students open Trash Panda Academy on their own device and tap <b>Join Class</b>.</p></div>`,
+    `<div class="pz-class-card"><small>Step 2 · Each student</small><h3>Enter the code</h3><div class="pz-phone"><span class="pz-input">ROCCO-101</span><span class="pz-join">Join ▸</span></div><p>Everyone gets a fun codename, like <b>🦊 SunnyFox</b>, so no real names are shared. Then the class plays all three levels.</p></div>`,
+    '',
+  ];
+  const nav = `<div class="pz-steps" style="${pos(39, 89.5, 47, 7.5)}">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}` +
+    (step < 2 ? `<button class="pz-step-next" data-class-step="${step + 1}">${step ? 'See leaderboard' : 'Next'} ▸</button>` : `<button class="pz-step-next" data-class-step="0">↺ Replay demo</button>`) + `</div>`;
+  return panel('class', step < 2 ? 'Classroom demo: ' + ['share your class code', 'students enter the code'][step] : 'Teacher leaderboard: class rankings by level completion. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]}`).join('; '),
+    (step < 2 ? `<div class="pz-class-cover" style="${pos(32.5, 20.8, 59.6, 67.6)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(4.5, 89.5, 30, 6)}">Demo only · not a live class</span>` + nav);
+}
+
+/* ------------------------------------------------------------ Achievement toast */
+export function toast(id) {
+  const name = id === 'rookie' ? 'Recycling_Rookie' : 'Compost_Champ';
+  return `<div class="pz-toast" role="status">${ui('Achievement_Unlock_Toasts__Toast_' + name + '_Unlocked', (id === 'rookie' ? 'Recycling Rookie' : 'Compost Champ') + ' achievement unlocked!')}</div>`;
+}

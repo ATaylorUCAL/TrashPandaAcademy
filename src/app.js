@@ -1,4 +1,4 @@
-import {pausePanel,exitPanel,comingPanel,insufficientPanel,retryPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,U} from './components/overhaul.js';
+import {pausePanel,exitPanel,comingPanel,insufficientPanel,retryPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,gatePanel,coinsAddedPanel,toast,U} from './components/overhaul.js';
 import {recordAchievement} from './game/campaign.js';
 import {startMusic,stopMusic} from './game/audio.js';
 import {createCampaign,normalizeProgress,finishStage,unlocked,heartsLeft,levelStart,stages,refillHearts} from './game/campaign.js';
@@ -35,16 +35,21 @@ function startLevel(level){if(!unlocked(progress,level)){openModal('<h2>Keep goi
 function start(items=questions,isPractice=false){screen='game';practice=isPractice;state=createGame(items);render();focus('#item-title');}
 function tone(correct){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime;[correct?523:330,correct?659:392].forEach((f,i)=>{const osc=audio.createOscillator(),gain=audio.createGain();osc.connect(gain);gain.connect(audio.destination);osc.frequency.value=f;gain.gain.setValueAtTime(0,t+i*.13);gain.gain.linearRampToValueAtTime(.06,t+i*.13+.02);gain.gain.exponentialRampToValueAtTime(.001,t+i*.13+.22);osc.start(t+i*.13);osc.stop(t+i*.13+.23);});}catch{}}
 function choose(bin){if(!canChoose())return;const next=answer(state,bin);if(next===state)return;state=next;tone(state.lastAttempt.correct);if(!state.classroom){const result=recordAchievement(progress,state.items[state.index],state.lastAttempt.correct);progress=result.progress;saveProgress();result.earned.forEach((id,i)=>setTimeout(()=>showAchievement(id),i*4200));}render();focus('#feedback');}
-function openModal(content){clearDrag();modal.className=content.includes('ui-panel')?'art-modal':'';modal.innerHTML=(content.includes('ui-panel')?'':iconButton('final/Icon_Close.png','Close','close','modal-close'))+content;if(!modal.open)modal.showModal();}
-function showAchievement(id){const toast=document.createElement('div');toast.className='achievement-toast';toast.setAttribute('role','status');toast.innerHTML=`<img src="${U}Achievement Unlock Toasts/Toast_${id==='rookie'?'Recycling_Rookie':'Compost_Champ'}_Unlocked.png" alt="${id==='rookie'?'Recycling Rookie':'Compost Champ'} unlocked">`;document.body.append(toast);setTimeout(()=>toast.remove(),4000);}
-function classroomPanel(){openModal(classPanel(classroom?.room, classroom?.joinUrl));}
+const nativeClose=HTMLDialogElement.prototype.close;let closeToken=0;
+// Popups tween up from below the frame and drop back down when closed.
+modal.close=function(){if(!this.open)return;const token=++closeToken;this.classList.add('pz-closing');setTimeout(()=>{if(token!==closeToken)return;this.classList.remove('pz-closing');nativeClose.call(this);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:230);};
+function openModal(content){clearDrag();closeToken++;const art=content.includes('pz-panel');modal.className=art?'pz-modal':'';modal.innerHTML=(art?'':iconButton('final/Icon_Close.png','Close','close','modal-close'))+content;if(!modal.open)modal.showModal();else{const panel=modal.firstElementChild;panel?.classList.add('pz-swap');}}
+// Only two achievements exist; each slides down, holds, and slides away on its own.
+function showAchievement(id){const holder=document.createElement('div');holder.innerHTML=toast(id);const el=holder.firstElementChild;document.body.append(el);setTimeout(()=>el.remove(),3800);}
+function classroomPanel(step=0){openModal(classPanel(step));}
 function settings(){openModal(settingsPanel(music,sound));}
 function handle(e){if(matchMedia('(orientation: portrait)').matches)return;if(music)startMusic();const button=e.target.closest('button');if(!button)return;
+ if(button.dataset.classStep!==undefined){classroomPanel(Number(button.dataset.classStep));return;}
  if(button.dataset.level!==undefined){startLevel(Number(button.dataset.level));return;}
  if(button.dataset.badge!==undefined){const n=Number(button.dataset.badge);if(button.dataset.badge==='none'||progress.completed.includes(n)){progress.badge=button.dataset.badge==='none'?null:n;saveProgress();render();}return;}
  if(button.dataset.accessory){outfit=selectAccessory(outfit,button.dataset.accessory);try{localStorage.setItem('tpa-outfit-v1',JSON.stringify(outfit));}catch{}render();focus(`[data-accessory="${button.dataset.accessory}"]`);announce('Outfit updated.');return;}
  if(button.dataset.buy){const id=button.dataset.buy;if(canBuy(wallet,id)){wallet=buy(wallet,id);saveWallet();outfit=selectAccessory(outfit,id);try{localStorage.setItem('tpa-outfit-v1',JSON.stringify(outfit));}catch{}render();announce('Bought and equipped.');focus(`[data-accessory="${id}"]`);}else{openModal(insufficientPanel(prices[id],wallet.coins));}return;}
- if(button.dataset.pack){pendingGate={pack:button.dataset.pack,gate:makeGate()};openModal(gate(pendingGate.gate,pendingGate.pack));setTimeout(()=>focus('.gate-input'),50);return;}
+ if(button.dataset.pack){pendingGate={pack:button.dataset.pack,gate:makeGate()};openModal(gatePanel(pendingGate.gate,pendingGate.pack));setTimeout(()=>focus('.gate-input'),50);return;}
  if(button.dataset.bin){choose(button.dataset.bin);return;}
  switch(button.dataset.action){
  case 'start':if(!storySeen){storyStep=0;screen='story';render();focus('#story-title');break;}openMap();break;
@@ -108,7 +113,7 @@ function handle(e){if(matchMedia('(orientation: portrait)').matches)return;if(mu
  }
 }
 main.addEventListener('click',handle);modal.addEventListener('click',handle);
-modal.addEventListener('submit',e=>{const form=e.target.closest('.gate-form');if(!form)return;e.preventDefault();const val=Number(new FormData(form).get('answer'));if(pendingGate&&val===pendingGate.gate.answer){wallet=addPack(wallet,pendingGate.pack);saveWallet();const added=wallet;pendingGate=null;openModal(`<h2 id="modal-title">Coins added!</h2><p>This was a <b>demo</b> purchase. You now have <b>${added.coins}</b> coins.</p>${artButton('new/Button_Go_to_Closet.png','Go to Closet','closet','modal-art')}`);if(screen==='closet')render();}else{form.querySelector('.gate-input').value='';form.classList.add('shake');announce('That answer was not right. Ask a grown-up to try again.');setTimeout(()=>form.classList.remove('shake'),400);}});
+modal.addEventListener('submit',e=>{const form=e.target.closest('.gate-form');if(!form)return;e.preventDefault();const val=Number(new FormData(form).get('answer'));if(pendingGate&&val===pendingGate.gate.answer){wallet=addPack(wallet,pendingGate.pack);saveWallet();const added=wallet;pendingGate=null;openModal(coinsAddedPanel(added.coins));if(screen==='closet')render();}else{form.querySelector('.gate-input').value='';form.classList.add('shake');announce('That answer was not right. Ask a grown-up to try again.');setTimeout(()=>form.classList.remove('shake'),400);}});
 main.addEventListener('click',e=>{if(e.target.closest('#sorting-item')&&canChoose()){announce('Item selected. Tap a bin, or press 1, 2 or 3.');document.querySelector('#drag-instructions').textContent='Now tap a bin!';}});
 document.addEventListener('keydown',e=>{if(!canChoose()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const bin={'1':'blue','2':'green','3':'black','4':'dropoff'}[e.key];if(bin){e.preventDefault();choose(bin);}});
 render();

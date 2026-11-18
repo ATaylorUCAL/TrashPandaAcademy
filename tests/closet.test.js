@@ -15,6 +15,8 @@ test('accessories change one slot without losing another',()=>{
 });
 test('all closet assets exist and selected styles render consistently',async()=>{
  for(const a of accessories)if(a.asset)await access(new URL('../public/assets/production/'+a.asset,import.meta.url));
- assert.ok(closet({hat:'blue',back:'heart'}).includes('✓ Equipped'));
+ const html=closet({hat:'blue',back:'heart'});
+ assert.equal((html.match(/aria-pressed="true"/g)||[]).length,2);
+ assert.ok(html.includes('Overlay_Equipped'));
  assert.ok(avatar({hat:'blue',back:'heart'}).includes('Blue Star Cap with Heart Backpack'));
 });
