@@ -24,12 +24,12 @@ const PANELS = {
   shop:     {base: 'Coin_Shop_Popup__Popup_Coin_Shop_Base_Clean', ar: 1400 / 937, f: .86, x: [93.9, 12.7, 7.6], close: 'Coin_Shop_Popup__Button_Close_X'},
   award:    {base: 'Award_Ceremony_Locked_Popup__Popup_Award_Ceremony_Locked_Base_Clean', ar: 1147 / 1075, f: .56, x: [91.1, 17.5, 9.5], close: 'Award_Ceremony_Locked_Popup__Button_Close_X'},
   settings: {base: 'Compact_Settings_UI__v2-separated__Settings_Panel_Blank', ar: 1400 / 766, f: .70, x: [89.5, 18.5, 9.5], close: 'Compact_Settings_UI__v2-separated__Button_Close_X'},
-  progress: {base: 'Progress_Dashboard_Layered__Progress_Dashboard_Base', ar: 1400 / 805, f: .94, x: [93.2, 12.6, 6.9], close: 'Progress_Dashboard_Layered__Button_Close_X'},
-  achieve:  {base: 'Achievement_Gallery_Layered__Achievement_Gallery_Base', ar: 1400 / 803, f: .94, x: [93.2, 12.6, 6.9], close: 'Achievement_Gallery_Layered__Button_Close_X'},
+  progress: {base: 'Progress_Dashboard_Layered__Progress_Dashboard_Base', ar: 1400 / 805, f: .94, x: [93.4, 12.6, 7.9], close: 'Progress_Dashboard_Layered__Button_Close_X'},
+  achieve:  {base: 'Achievement_Gallery_Layered__Achievement_Gallery_Base', ar: 1400 / 803, f: .94, x: [92.6, 13.5, 7.1], close: 'Achievement_Gallery_Layered__Button_Close_X'},
   teachers: {base: 'For_Teachers_Popup__Popup_For_Teachers_Base', ar: 1359 / 1086, f: .70, x: [93.5, 14, 8.6], close: 'For_Teachers_Popup__Button_Close_X'},
-  class:    {base: 'Teacher_Leaderboard_Popup__Popup_Teacher_Leaderboard', ar: 1375 / 985, f: .76, x: [90.2, 17.6, 7.4], close: 'Teacher_Leaderboard_Popup__Button_Close_X'},
-  gate:     {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Ask_Grown_Up_Blank', ar: 1400 / 890, f: .70, x: [91.5, 14.2, 8.4], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
-  added:    {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Coins_Added_Blank', ar: 1400 / 807, f: .66, x: [91.5, 23.2, 8.4], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
+  class:    {base: 'Teacher_Leaderboard_Popup__Popup_Teacher_Leaderboard', ar: 1375 / 985, f: .76, x: [94.6, 15.6, 7.2], close: 'Teacher_Leaderboard_Popup__Button_Close_X'},
+  gate:     {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Ask_Grown_Up_Blank', ar: 1400 / 890, f: .70, x: [91.8, 17.3, 9.3], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
+  added:    {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Coins_Added_Blank', ar: 1400 / 807, f: .66, x: [91.8, 24.2, 8.6], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
 };
 
 /** One layered button. box = [left, top, width, height] in % of the panel. */
@@ -87,7 +87,7 @@ export function insufficientPanel(cost, coins) {
 export function coinPanel(wallet) {
   const f = 'Coin_Shop_Popup__';
   return panel('shop', `Coin shop. You have ${wallet.coins} coins. Demo only, nothing is ever charged.`,
-    text([37.5, 21.3, 29.5, 8], `You have <b>${wallet.coins}</b> coins`, 'pz-balance') +
+    text([40.8, 21.3, 25.8, 8], `You have <b>${wallet.coins}</b> coins`, 'pz-balance') +
     [['Button_100_Coins_099', 'small', '100 coins for $0.99', [31.2, 32.4, 18.8, 38]],
      ['Button_300_Coins_249_Best_Value', 'medium', '300 coins for $2.49, best value', [50.8, 30.6, 21.7, 40.6]],
      ['Button_800_Coins_499', 'large', '800 coins for $4.99', [73.3, 32.4, 19.5, 37.6]]]
@@ -98,7 +98,7 @@ export function gatePanel(g, packId) {
   return panel('gate', 'Ask a grown-up. To continue, a parent or teacher answers.',
     text([9, 39.5, 82, 22], `<span class="pz-question">${esc(g.question)}</span>`) +
     `<form class="gate-form pz-gate" data-pack="${packId}"><input class="gate-input" style="${pos(17.2, 67.6, 33.6, 14.4)}" name="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Your answer" required>` +
-    `<button class="pz-ctl gate-check" type="submit" style="${pos(54, 66, 30, 17)}" aria-label="Check answer">${ui('Parent_Gate_and_Coin_Success_Popups__Button_Check')}</button></form>`);
+    `<button class="pz-ctl gate-check" type="submit" style="${pos(53.9, 67.8, 30, 13.8)}" aria-label="Check answer">${ui('Parent_Gate_and_Coin_Success_Popups__Button_Check')}</button></form>`);
 }
 
 export function coinsAddedPanel(coins) {
@@ -109,8 +109,8 @@ export function coinsAddedPanel(coins) {
 
 export function teachersPanel() {
   return panel('teachers', 'For Teachers',
-    `<button class="pz-ctl pz-slot-text" style="${pos(14.6, 76.3, 35, 11.4)}" data-action="classroom">Classroom demo ▸</button>` +
-    control('For_Teachers_Popup__Button_Resume_Green', 'Resume', 'close', [51.6, 75.6, 36.4, 12.6]));
+    `<button class="pz-ctl pz-purple-btn" style="${pos(16.55, 76.3, 31, 11.4)}" data-action="classroom"><span>▶ Class Demo</span></button>` +
+    control('For_Teachers_Popup__Button_Resume_Green', 'Resume', 'close', [54.25, 76.3, 31, 11.4]));
 }
 
 export function awardLockedPanel() {
@@ -152,7 +152,7 @@ export function progressPanel(p) {
   const ach = achievements.map((a, i) => `<div class="pz-img" style="${pos(35.6, 48 + i * 12.2, 30, 10)}">${ui(f + `Achievement_${a.file}_${p.achievements.includes(a.id) ? 'Checked' : 'Locked'}`, a.name)}</div>`).join('');
   return panel('progress', 'My Progress',
     text([33.6, 21.4, 11, 6], `${total} / 9`, 'pz-stat') + text([55.6, 21.4, 11, 6], `${p.achievements.length} / 2`, 'pz-stat') +
-    `<div class="pz-img" style="${pos(69.6, 14.6, 25.4)}">${ui(f + summary, `Level ${Math.max(1, done)} summary`)}</div>` +
+    `<div class="pz-img" style="${pos(68.4, 17.6, 22.6)}">${ui(f + summary, `Level ${Math.max(1, done)} summary`)}</div>` +
     rows + ach +
     control(f + 'Button_View_Full_Map', 'View full map', 'map', [5.4, 84, 25, 9]) +
     control(f + 'Button_View_All_Achievements', 'View all achievements', 'achievements', [36.4, 84.5, 28.4, 8.2]));
@@ -172,10 +172,10 @@ export function classPanel(step = 0) {
     `<div class="pz-class-card"><small>Step 2 · Each student</small><h3>Enter the code</h3><div class="pz-phone"><span class="pz-input">ROCCO-101</span><span class="pz-join">Join ▸</span></div><p>Everyone gets a fun codename, like <b>🦊 SunnyFox</b>, so no real names are shared. Then the class plays all three levels.</p></div>`,
     '',
   ];
-  const nav = `<div class="pz-steps" style="${pos(39, 89.5, 47, 7.5)}">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}` +
+  const nav = `<div class="pz-steps" style="${pos(40, 89.2, 46, 7)}">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}` +
     (step < 2 ? `<button class="pz-step-next" data-class-step="${step + 1}">${step ? 'See leaderboard' : 'Next'} ▸</button>` : `<button class="pz-step-next" data-class-step="0">↺ Replay demo</button>`) + `</div>`;
   return panel('class', step < 2 ? 'Classroom demo: ' + ['share your class code', 'students enter the code'][step] : 'Teacher leaderboard: class rankings by level completion. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]}`).join('; '),
-    (step < 2 ? `<div class="pz-class-cover" style="${pos(32.5, 20.8, 59.6, 67.6)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(4.5, 89.5, 30, 6)}">Demo only · not a live class</span>` + nav);
+    (step < 2 ? `<div class="pz-class-cover" style="${pos(30.4, 18.6, 66, 69.4)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(7, 90.6, 17, 3.6)}">Demo only · not live</span>` + nav);
 }
 
 /* ------------------------------------------------------------ Achievement toast */

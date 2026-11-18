@@ -7,8 +7,8 @@ import {consequenceFor} from '../data/consequences.js';
  * measured against the approved Level Map mockups. */
 const MAP_NODES = [[10, 39.5], [19.25, 39.5], [28.25, 39.4]];
 const COMING = [[65.3, 45.5, 'Level 4'], [75, 43.8, 'Level 5'], [88.1, 31, 'Level 6'], [93.1, 54, 'Level 7'], [83, 69, 'Level 8'], [66, 79.3, 'Level 9'], [47.9, 81.8, 'Level 10']];
-export const heartsPill = (n = 3) => `<div class="tpa-hearts" role="img" aria-label="${n} of 3 hearts">${[0, 1, 2].map(i => ui(i < n ? 'HUD__Icon_Heart_Active_Red' : 'HUD__Icon_Heart_Lost_Grey')).join('')}</div>`;
-export const coinCounter = (coins, cls = '') => `<button class="tpa-coins ${cls}" data-action="coins" aria-label="${coins} coins. Open the coin shop.">${ui('HUD__Counter_Coin_Blank')}<b>${coins}</b></button>`;
+export const heartsPill = (n = 3, cls = '') => `<div class="tpa-hearts ${cls}" role="img" aria-label="${n} of 3 hearts">${[0, 1, 2].map(i => ui(i < n ? 'HUD__Icon_Heart_Active_Red' : 'HUD__Icon_Heart_Lost_Grey')).join('')}</div>`;
+export const coinCounter = (coins, cls = '') => `<button class="tpa-coins ${cls}" data-digits="${String(coins).length}" data-action="coins" aria-label="${coins} coins. Open the coin shop.">${ui('HUD__Counter_Coin_Blank')}<b>${coins}</b></button>`;
 export function mapView(progress, wallet = {coins: 0}) {
   const done = progress.completed.includes(2), L = 'Level_Map_v2_Assets__';
   const nodes = stages.map((s, i) => {
@@ -23,7 +23,7 @@ export function mapView(progress, wallet = {coins: 0}) {
   ${ui(L + (done ? 'Level_Map_Final_Unlocked_Ceremony' : 'Level_Map_Final_Locked_Ceremony'), '', 'tpa-map-bg')}
   ${ui('HUD__Trash_Panda_Academy_Logo_Primary', 'Trash Panda Academy', 'tpa-map-logo')}
   ${ui(L + 'Level_Map_Title_Sign', '', 'tpa-map-sign')}
-  <div class="tpa-map-wallet">${heartsPill(3)}${coinCounter(wallet.coins)}</div>
+  ${heartsPill(3, 'tpa-map-hearts')}${coinCounter(wallet.coins, 'tpa-map-coins')}
   ${soon}<button class="tpa-hit" style="left:36%;top:15%;width:26%;height:50%" data-action="ceremony" aria-label="${done ? 'Watch the award ceremony' : 'Award ceremony: locked until Level 3 is complete'}"></button>
   ${nodes}
   <button class="tpa-map-btn back" data-action="home" aria-label="Back">${ui(L + 'Button_Back_Purple')}</button>

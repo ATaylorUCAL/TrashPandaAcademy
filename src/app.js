@@ -116,6 +116,9 @@ main.addEventListener('click',handle);modal.addEventListener('click',handle);
 modal.addEventListener('submit',e=>{const form=e.target.closest('.gate-form');if(!form)return;e.preventDefault();const val=Number(new FormData(form).get('answer'));if(pendingGate&&val===pendingGate.gate.answer){wallet=addPack(wallet,pendingGate.pack);saveWallet();const added=wallet;pendingGate=null;openModal(coinsAddedPanel(added.coins));if(screen==='closet')render();}else{form.querySelector('.gate-input').value='';form.classList.add('shake');announce('That answer was not right. Ask a grown-up to try again.');setTimeout(()=>form.classList.remove('shake'),400);}});
 main.addEventListener('click',e=>{if(e.target.closest('#sorting-item')&&canChoose()){announce('Item selected. Tap a bin, or press 1, 2 or 3.');document.querySelector('#drag-instructions').textContent='Now tap a bin!';}});
 document.addEventListener('keydown',e=>{if(!canChoose()||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const bin={'1':'blue','2':'green','3':'black','4':'dropoff'}[e.key];if(bin){e.preventDefault();choose(bin);}});
+// Saves made before achievements were counted still earn them: count every correct sort already recorded.
+function backfillAchievements(){const right=progress.records.flat().filter(a=>a.correct);progress.stats.rookie=Math.max(progress.stats.rookie,right.length);progress.stats.compost=Math.max(progress.stats.compost,right.filter(a=>a.chosen==='green').length);const earned=['rookie','compost'].filter(id=>!progress.achievements.includes(id)&&progress.stats[id]>=(id==='rookie'?10:5));if(earned.length){progress.achievements.push(...earned);saveProgress();earned.forEach((id,i)=>setTimeout(()=>showAchievement(id),900+i*4000));}}
+backfillAchievements();
 render();
 // Design mode: jump to any screen without playing through.
 window.__tpaShow=name=>{modal.open&&modal.close();practice=false;

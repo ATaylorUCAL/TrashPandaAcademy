@@ -803,3 +803,26 @@ dialog:not(.pz-modal) p, dialog:not(.pz-modal) .review-note p { font-size: 17px;
 dialog:not(.pz-modal) .pink-button { font-size: 18px; padding: 12px 26px; }
 dialog:not(.pz-modal) .modal-close { width: 46px; height: 46px; right: 18px; top: 16px; }
 .pz-toast { left: auto; right: max(10px, calc(50vw - var(--S) / 2 + 14px)); top: 1.6svh; width: min(400px, 32vw); transform: none; }
+
+/* Nov 18 pass 2 ------------------------------------------------------- */
+/* Map hearts + coins: fixed boxes (Safari sized the old flex row from the image's natural width). */
+.tpa-map .tpa-map-hearts { position: absolute; left: 72.3%; top: 2.8%; width: 13.4%; height: 7.8%; justify-content: center; z-index: 3; }
+.tpa-map .tpa-map-coins { position: absolute; left: 86.9%; top: 2.8%; width: 11.6%; height: auto; aspect-ratio: auto; z-index: 3; }
+.tpa-coins img { height: auto; }
+.tpa-coins b { left: 34%; right: 6%; letter-spacing: -.02em; }
+.tpa-coins[data-digits="4"] b { font-size: 2.2cqw; }
+.tpa-coins[data-digits="5"] b, .tpa-coins[data-digits="6"] b { font-size: 1.8cqw; }
+.tpa-closet .tpa-closet-coins { width: 12.6%; height: auto; }
+.tpa-closet .tpa-closet-coins b { font-size: 2.3cqw; }
+.tpa-closet .tpa-closet-coins[data-digits="4"] b { font-size: 2cqw; }
+/* Coin shop balance: centred in the pill beside the coin. */
+.pz-balance { justify-content: center; padding-left: 0; font-size: 2.3cqw; }
+.pz-balance b { font-size: 3cqw; margin: 0 .5cqw; }
+/* For Teachers: purple button matching the supplied Resume button. */
+.pz-purple-btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: .45cqw solid white; border-radius: 8cqw; background: linear-gradient(#b07cff, #7b3ff0 55%, #5f24cf); box-shadow: 0 .45cqw 0 #4b1aa6, inset 0 .5cqw 0 #ffffff55, 0 .2cqw .8cqw #3b1a7a44; }
+.pz-purple-btn span { font: 900 3.5cqw var(--display); color: white; text-shadow: 0 .25cqw 0 #3d1590; white-space: nowrap; }
+/* Classroom demo cover hides the table entirely; disclaimer is a small tag. */
+.pz-class-cover { background: linear-gradient(#fffdf7, #f6efff); border: .45cqw solid #d5c1fb; border-radius: 3cqw; box-shadow: 0 0 0 .6cqw #f3ecff; }
+.pz-demo-tag { font-size: 1.15cqw; background: #ffffffd9; }
+/* Toast: top-left corner — never covers the coin counter, banners or the Next button. */
+.pz-toast { right: auto; left: max(10px, calc(50vw - var(--S) / 2 + 14px)); top: 1.6svh; width: min(380px, 30vw); }
