@@ -1,9 +1,9 @@
-import {hub,cleanMap,tutorial,packPreview,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
+import {academyMenu,cleanTownMap,packPopup,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
 import {readAloud,stopReading} from './game/narration.js';
-import {pausePanel,exitPanel,comingPanel,insufficientPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,gatePanel,coinsAddedPanel,toast} from './components/overhaul.js';
+import {ui,pausePanel,exitPanel,comingPanel,insufficientPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,gatePanel,coinsAddedPanel,toast} from './components/overhaul.js';
 import {startMusic,stopMusic} from './game/audio.js';
 import {createCampaign,normalizeProgress,finishStage,unlocked,heartsLeft,recordAchievement,hintFor,COINS_PER_CORRECT,ACHIEVEMENT_GOALS} from './game/campaign.js';
-import {mapView,consequenceView,gameOver,endingView,endingBeats} from './components/campaign.js';
+import {heartsPill,coinCounter,consequenceView,gameOver,endingView,endingBeats} from './components/campaign.js';
 import { questions } from './data/questions.js';
 import { createGame, answer, advance, retry } from './game/engine.js';
 import { welcome, play, results, iconButton, story, storyBeats, levelComplete } from './components/views.js';
@@ -23,7 +23,6 @@ let wallet = normalizeWallet(read(walletKey, null));
 let outfit = normalizeOutfit(read(outfitKey, null));
 let music = store.get('tpa-music-v1') === '1', sound = store.get('tpa-sound-v1') === '1', storySeen = store.get(storyKey) === '1';
 let best = Math.max(0, Math.min(questions.length * 100, Number(store.get(scoreKey)) || 0));
-let tutorialDone = false, tutorialMessage = '';
 let state = null, practice = false, screen = 'home', storyStep = 0, endingStep = 0, levelInfo = null, pendingGate = null, audio;
 
 const saveProgress = () => store.set(progressKey, JSON.stringify(progress));
@@ -40,21 +39,29 @@ function render() { stopReading(); clearDrag(); announce(''); renderScreen(); if
 function renderScreen() {
   main.innerHTML =
     screen === 'home' ? welcome(best, dressed()) :
-    screen === 'packs' ? hub() :
-    screen === 'tutorial' ? tutorial(tutorialDone,tutorialMessage) :
-    screen === 'map' ? cleanMap(progress, wallet) :
+    screen === 'packs' ? academyMenu(`<button class="ac-closet-btn" data-action="closet" aria-label="Rocco’s Closet"><img src="public/assets/button-options/closet-blue-icon-v1.png" alt="" draggable="false"></button>`) :
+    screen === 'map' ? cleanTownMap(progress, wallet, mapHud()) :
     screen === 'ending' ? endingView(endingStep) :
     screen === 'gameover' ? gameOver(state) :
     screen === 'levelup' ? levelComplete(state, levelInfo, dressed()) :
     screen === 'closet' ? closet(outfit, wallet, progress) :
     screen === 'story' ? story(storyStep) :
-    screen === 'howto' ? tutorial(false) :
-    !state ? hub() :
+    !state ? academyMenu() :
     state.campaign && state.phase === 'feedback' && !state.lastAttempt.correct ? consequenceView(state) :
     state.phase === 'results' ? results(state, practice, best, 0, dressed()) :
     play(state, practice, dressed());
 }
 
+function mapHud() {
+  const L = 'Level_Map_v2_Assets__';
+  return {
+    logo: ui('HUD__Trash_Panda_Academy_Logo_Primary', 'Trash Panda Academy', 'ac-logo'),
+    hearts: heartsPill(3, 'ac-hearts'), coins: coinCounter(wallet.coins, 'ac-coins'),
+    back: `<button class="ac-map-btn back" data-action="start" aria-label="Back to adventures">${ui(L + 'Button_Back_Purple')}</button>`,
+    progress: `<button class="ac-map-btn prog" data-action="progress" aria-label="My progress">${ui(L + 'Button_Progress_Blue')}</button>`,
+    help: `<button class="ac-help" data-action="tutorial" aria-label="Show me how to play">?</button>`,
+  };
+}
 function openMap() { screen = 'map'; state = null; render(); focus('h1'); }
 function startLevel(level) {
   if (!unlocked(progress, level)) { openModal('<h2 id="modal-title">Keep going!</h2><p>Clear the previous level to unlock this one.</p>'); return; }
@@ -78,6 +85,11 @@ function tone(correct) {
 
 function choose(bin) {
   if (!canChoose()) return;
+  if (state.tutorial) { // practice: a wrong bin just gets a gentle nudge, no hearts, no coins
+    const q = state.items[state.index];
+    if (bin !== q.bin) { tone(false); state = {...state, tutorialMsg: 'Almost! Try the glowing green bin.'}; render(); focus('#item-title'); speak(state.tutorialMsg); return; }
+    state = {...answer(state, bin), tutorial: true}; tone(true); render(); focus('#feedback'); speak('Yes! ' + kid(q)[2]); return;
+  }
   const next = answer(state, bin);
   if (next === state) return;
   state = next; tone(state.lastAttempt.correct);
@@ -128,9 +140,21 @@ function showAchievement(id) {
   const holder = document.createElement('div'); holder.innerHTML = toast(id);
   const el = holder.firstElementChild; document.body.append(el); setTimeout(() => el.remove(), 3800);
 }
-function showTutorial(){if(modal.open)modal.close();screen='tutorial';state=null;tutorialDone=false;tutorialMessage='';render();focus('h1');document.querySelector('.tutorial-item')?.classList.add('demonstrating');speak('This apple core is a food scrap. Tap the glowing green bin.');}
+const TUTORIAL_LINE = 'This apple core is a food scrap. Watch Rocco, then drag it to the glowing green bin!';
+function showTutorial(){
+  if(modal.open)modal.close();
+  screen='game'; practice=false;
+  state={...createGame(questions.filter(q=>q.id==='apple')),tutorial:true,tutorialMsg:''};
+  render(); focus('#item-title'); demo(); speak(TUTORIAL_LINE);
+}
+function demo(){ // the item glides to the right bin and back, so kids see the move once
+  const item=main.querySelector('#sorting-item'),bin=main.querySelector('.tutorial-target');if(!item||!bin)return;
+  const a=item.getBoundingClientRect(),b=bin.getBoundingClientRect();
+  item.style.setProperty('--dx',`${b.left+b.width/2-(a.left+a.width/2)}px`);item.style.setProperty('--dy',`${b.top+b.height*.3-(a.top+a.height/2)}px`);
+  item.classList.remove('demo-move');void item.offsetWidth;item.classList.add('demo-move');
+}
 function speak(text){if(!readAloud(text)){announce('A local English voice is unavailable. Follow the pictures and highlighted bin.');if(!document.querySelector('.voice-notice')){const n=document.createElement('p');n.className='voice-notice';n.textContent='Voice unavailable. Follow the pictures.';main.append(n);setTimeout(()=>n.remove(),5000);}}}
-function speakCurrent(){if(screen==='tutorial'||screen==='howto'){speak(tutorialDone?'You did it! Food scraps go in the green bin.':tutorialMessage||'This apple core is a food scrap. Tap the glowing green bin.');return;}if(screen==='story'){speak(storyBeats[storyStep].text);return;}if(screen==='ending'){speak(endingBeats[endingStep][2]);return;}if(state){const q=state.items[state.index],t=kid(q);speak(state.phase==='feedback'?t[2]:`${t[0]}. ${t[1]} Where does it go?`);}}
+function speakCurrent(){if(state?.tutorial&&state.phase==='question'){speak(state.tutorialMsg||TUTORIAL_LINE);return;}if(screen==='story'){speak(storyBeats[storyStep].text);return;}if(screen==='ending'){speak(endingBeats[endingStep][2]);return;}if(state){const q=state.items[state.index],t=kid(q);speak(state.phase==='feedback'?t[2]:`${t[0]}. ${t[1]} Where does it go?`);}}
 function settings() { openModal(settingsPanel(music, sound)); }
 
 /* Grown-up gate: shop, demo ad and outside links. A new question every attempt. */
@@ -157,8 +181,8 @@ function handle(e) {
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
   const d = button.dataset;
-  if (d.learningPack) {if(d.learningPack==='clean'){if(!storySeen){storyStep=0;screen='story';state=null;render();focus('#story-title');}else if(store.get('tpa-tutorial-v2')!=='1'){showTutorial();}else openMap();}else openModal(packPreview(d.learningPack));return;}
-  if(d.tutorialBin){tutorialDone=d.tutorialBin==='green';tutorialMessage=tutorialDone?'Food scraps go in the green bin.':'Try the glowing green bin.';render();speak(tutorialMessage);return;}
+  if (d.learningPack) {if(d.learningPack==='clean'){if(!storySeen){storyStep=0;screen='story';state=null;render();focus('#story-title');}else if(store.get('tpa-tutorial-v2')!=='1'){showTutorial();}else openMap();}else openModal(packPopup(d.learningPack));return;}
+  if (d.notify) { openModal(packPopup(d.notify, true)); announce('You’re on the list. Demo only, nothing is sent.'); return; }
   if (d.classStep !== undefined) { openModal(classPanel(Number(d.classStep))); return; }
   if (d.level !== undefined) { if (!button.getAttribute('aria-disabled')) startLevel(Number(d.level)); return; }
   if (d.link) { askGrownUp('link', d.link); return; }
@@ -175,8 +199,7 @@ function handle(e) {
   switch (d.action) {
     case 'listen': speakCurrent(); break;
     case 'tutorial': showTutorial(); break;
-    case 'tutorial-demo': tutorialMessage='Watch the apple. Tap the green bin.';render();document.querySelector('.tutorial-item')?.classList.add('demonstrating');speak(tutorialMessage);break;
-    case 'tutorial-done':store.set('tpa-tutorial-v2','1');openMap();break;
+    case 'tutorial-done': store.set('tpa-tutorial-v2','1'); state=null; openMap(); break;
     case 'adult-detail':{const q=state?.items[state.index];if(q)openModal(`<h2 id="modal-title">${q.title}</h2><p>${q.explanation}</p><button class="text-button" data-link="${q.id}">City of Calgary source ↗</button>`);break;}
     case 'start': screen = 'packs'; state = null; render(); focus('h1'); break;
     case 'replay': case 'level-next': openMap(); break;
@@ -256,7 +279,9 @@ render();
 window.__tpaShow = name => {
   if (modal.open) modal.close();
   practice = false;
-  if (['home', 'story', 'howto', 'closet', 'map'].includes(name)) { screen = name; storyStep = 0; state = null; }
+  if (name === 'howto' || name === 'tutorial') { showTutorial(); return; }
+  if (name === 'packs') { screen = 'packs'; state = null; render(); return; }
+  if (['home', 'story', 'closet', 'map'].includes(name)) { screen = name; storyStep = 0; state = null; }
   else {
     screen = 'game'; state = createCampaign(questions, 0);
     if (name === 'correct') state = answer(state, state.items[0].bin);

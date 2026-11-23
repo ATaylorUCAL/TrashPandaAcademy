@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {access} from 'node:fs/promises';
-import {hub,cleanMap,tutorial,kid,packs,packPreview,adultPanel,teacherPanel} from '../src/components/flow.js';
+import {academyMenu,cleanTownMap,packPopup,kid,packs,adultPanel,teacherPanel} from '../src/components/flow.js';
 import {questions} from '../src/data/questions.js';
 import {createCampaign,normalizeProgress,finishStage} from '../src/game/campaign.js';
 import {answer,retry,advance} from '../src/game/engine.js';
@@ -9,15 +9,20 @@ import {readAloud,stopReading} from '../src/game/narration.js';
 
 test('Academy exposes one playable pack and honest future previews',()=>{
  assert.equal(packs.filter(p=>p.status==='Play free').length,1);
- assert.match(hub(),/data-learning-pack="clean"/);
- for(const p of packs.filter(p=>p.id!=='clean'))assert.match(packPreview(p.id),/not playable yet/);
+ const menu=academyMenu();
+ for(const id of ['clean','kitchen','street'])assert.match(menu,new RegExp(`data-learning-pack="${id}"`));
+ for(const id of ['kitchen','street']){assert.match(packPopup(id),/data-notify=/);assert.match(packPopup(id),/data-action="close"/);assert.match(packPopup(id,true),/nothing is sent/);}
  assert.match(teacherPanel(),/do not connect devices/);assert.match(adultPanel(),/no coin purchases or ads/);
 });
 test('new flow artwork resolves and map locks only the two unreached stages',async()=>{
- const html=cleanMap(normalizeProgress(null),{coins:0});
- assert.equal((html.match(/ disabled/g)||[]).length,2);
+ const hud={logo:'',hearts:'',coins:'',back:'',help:'',progress:''};
+ const html=cleanTownMap(normalizeProgress(null),{coins:0},hud);
+ assert.equal((html.match(/aria-disabled="true"/g)||[]).length,2);
  assert.equal((html.match(/data-level=/g)||[]).length,3);
- for(const h of [html,tutorial(),tutorial(true)])for(const m of h.matchAll(/src="([^"]+)"/g))await access(new URL('../'+m[1],import.meta.url));
+ assert.match(html,/map-locked\.webp/);
+ const done=normalizeProgress({completed:[0,1,2],best:{0:5,1:5,2:6}});
+ assert.match(cleanTownMap(done,{coins:0},hud),/map-open\.webp/);
+ for(const h of [html,academyMenu(),packPopup('kitchen'),packPopup('street')])for(const m of h.matchAll(/src="([^"]+)"/g))await access(new URL('../'+m[1],import.meta.url));
  for(const q of questions){assert.equal(kid(q).length,3);assert.ok(kid(q).every(Boolean));}
 });
 test('a struggling child can correct every item without gaining a false pass',()=>{

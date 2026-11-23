@@ -74,7 +74,7 @@ export function howTo() {
 
 /* ------------------------------------------------------------------ Game */
 function heartsFor(s) { return s.campaign ? heartsLeft(s) : 3; }
-const levelName = s => s.classroom ? 'Classroom challenge' : s.campaign ? `Level ${s.level + 1}: ${levels[s.level].name}` : 'Practice round';
+const levelName = s => s.tutorial ? 'Let’s try together!' : s.classroom ? 'Classroom challenge' : s.campaign ? `Level ${s.level + 1}: ${levels[s.level].name}` : 'Practice round';
 const coinIcon = `<img class="coin-ico" src="public/assets/art/shop/coin.png" alt="">`;
 
 function hud(s) {
@@ -83,9 +83,9 @@ function hud(s) {
     <span class="learning-label">🌱 Keep learning</span>
     <div class="level-pill"><span>${levelName(s)}</span>
       <div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${s.index}"><i style="width:${100 * s.index / count}%"></i></div>
-      <small>Item ${s.index + 1} of ${count}</small></div>
-    <div class="score" aria-label="${s.score} points"><b>${s.score}</b><small>PTS</small></div>
-    ${iconButton('final/Icon_Pause.png','Pause','pause','hud-exit')}${iconButton('back.png', 'Back to home', 'exit', 'hud-exit')}
+      <small>${s.tutorial ? 'Rocco will show you!' : `Item ${s.index + 1} of ${count}`}</small></div>
+    ${s.tutorial ? '<div class="score tutorial-chip">Practice</div>' : `<div class="score" aria-label="${s.score} points"><b>${s.score}</b><small>PTS</small></div>`}
+    ${s.tutorial ? `<button class="tutorial-skip" data-action="tutorial-done">Skip ›</button>` : `${iconButton('final/Icon_Pause.png','Pause','pause','hud-exit')}${iconButton('back.png', 'Back to home', 'exit', 'hud-exit')}`}
   </header>`;
 }
 
@@ -95,13 +95,13 @@ export function play(s, practice, outfit) {
   const dressed = outfit?.hat !== 'classic' || outfit?.back !== 'none' || Number.isInteger(outfit?.badge);
   const cleanliness = s.index / s.items.length, finalLevel = s.campaign && s.level === 2;
   const firstBossLook = q.boss && !s.answers.some(a => a.id === q.id);
-  const hint = s.guided ? `<span class="hint-line">Try the glowing bin!</span>` : s.hintFor === q.id ? `<span class="hint-line">💡 ${s.hint}</span>` : '';
-  return `<section class="screen game-screen level-${s.campaign ? s.level : 0} ${q.boss ? 'boss-item' : ''}" aria-label="Sorting game">
+  const hint = s.tutorial ? `<span class="hint-line">${s.tutorialMsg || 'Drag it to the glowing bin!'}</span>` : s.guided ? `<span class="hint-line">Try the glowing bin!</span>` : s.hintFor === q.id ? `<span class="hint-line">💡 ${s.hint}</span>` : '';
+  return `<section class="screen game-screen level-${s.campaign ? s.level : 0} ${q.boss ? 'boss-item' : ''} ${s.tutorial ? 'tutorial-mode' + (s.tutorialMsg ? ' tutorial-retry' : '') : ''}" aria-label="${s.tutorial ? 'Practice with Rocco' : 'Sorting game'}">
   <div class="bg-dirty" style="opacity:${(1 - cleanliness).toFixed(2)}" aria-hidden="true"></div>
   ${hud(s)}
   <div class="coach">
     ${dressed ? avatar(outfit, 'coach-rocco', 'rocco-think-hatless.png') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
-    ${picture('thinking-question.png', '', 'thinking-question')}<div class="bubble coach-bubble ${hint ? 'has-hint' : ''}">
+    ${s.tutorial ? '' : picture('thinking-question.png', '', 'thinking-question')}<div class="bubble coach-bubble ${hint ? 'has-hint' : ''}">
       <h1 id="item-title" tabindex="-1">${kid(q)[0]}<br>${hint || `<small class="kid-clue">${kid(q)[1]}</small><span>Where does it go?</span>`}</h1>
     </div>
   </div>
@@ -113,7 +113,7 @@ export function play(s, practice, outfit) {
   </div>
   ${finalLevel ? `<button class="drop-bin dropoff ${s.guided&&q.bin==='dropoff'?'guided-target':''}" data-bin="dropoff" aria-label="Special drop-off, for things that don’t go in any cart. Keyboard 4."><span class="dropoff-sign"><span class="dropoff-icon" aria-hidden="true">🔋</span><b>Special<br>Drop-off</b><small>not for any cart</small></span><span class="drop-label">Drop here!</span></button>` : ''}
   <div class="bins" role="group" aria-label="Drop the item into a bin">
-    ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b} ${s.guided&&q.bin===b?'guided-target':''}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
+    ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b} ${s.guided&&q.bin===b?'guided-target':''}${s.tutorial&&q.bin===b?' tutorial-target':''}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
   </div>
   ${firstBossLook ? `<div class="boss-splash" aria-hidden="true"><b>BOSS ROUND!</b><span>Not every item goes in a cart…</span></div><p class="sr-only" role="status">Boss round! This one may not go in any cart.</p>` : ''}
 </section>`;
@@ -127,6 +127,14 @@ const roccoPose = (outfit, pose, fallback, alt, cls) => {
 export function feedback(s, practice, outfit) {
   const q = s.items[s.index], correct = s.lastAttempt.correct, earned = s.lastAttempt.earned;
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
+  if (s.tutorial) return `<section class="screen feedback-screen correct tutorial-done" aria-label="You did it">
+  ${confetti()}<img class="feedback-tag" src="${A}tag-correct.png" alt="You did it!"><div class="reward-chips"><span class="chip retry">You did it!</span></div>
+  ${picture('new/feedback-glow.png','','feedback-glow')}${roccoPose(outfit, 'cheer', 'rocco-cheer.png', 'Rocco celebrating', 'feedback-rocco')}
+  <div class="feedback-content"><div class="bubble feedback-bubble" id="feedback" tabindex="-1" aria-label="Rocco says">
+    <p>Yes! ${kid(q)[2]} Now you know how to play!</p>${listenButton()}
+  </div>
+  <div class="feedback-action">${artButton('new/Button_Lets_Go.png', 'Let’s go to the map!', 'tutorial-done')}</div></div>
+</section>`;
   const reward = correct ? (earned ? `<div class="reward-chips" aria-label="Plus ${earned} points${s.campaign && !s.classroom ? ' and 10 coins' : ''}"><span class="chip pts">+${earned} pts</span>${s.campaign && !s.classroom ? `<span class="chip coins">${coinIcon}+10</span>` : ''}</div>` : `<div class="reward-chips"><span class="chip retry">Got it on the retry!</span></div>`) : '';
   return `<section class="screen feedback-screen ${correct ? 'correct' : 'incorrect'} ${q.boss && correct ? 'boss-cleared' : ''}" aria-label="Sorting feedback">
   ${correct ? confetti() : ''}<img class="feedback-tag" src="${tag}" alt="${correct ? 'Correct!' : 'Not quite!'}">${reward}

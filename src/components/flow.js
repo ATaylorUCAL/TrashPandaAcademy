@@ -4,9 +4,70 @@ export const packs=[{id:'clean',name:'Clean Town',icon:'♻️',line:'Help Rocco
 export const simple={banana:['Banana peel','Take the sticker off.','Food scraps go in the green bin.'],pizza:['Messy pizza box','Food is stuck on it.','Food-covered boxes go in the green bin.'],bottle:['Empty bottle','No drink left inside.','Empty bottles go in the blue bin.'],can:['Empty can','No drink left inside.','Empty cans go in the blue bin.'],apple:['Apple core','Take the sticker off.','Food scraps go in the green bin.'],cup:['Empty paper cup','Take the lid off.','Empty cups go in the blue bin.'],cardboard:['Cardboard box','Empty it. Flatten it.','Cardboard goes in the blue bin.'],paper:['Clean paper','Keep food off it.','Clean paper goes in the blue bin.'],yogurt:['Empty yogurt cup','Empty it first.','Empty plastic cups go in the blue bin.'],food:['Food scraps','Take the wrappers off.','Food scraps go in the green bin.'],bag:['Empty plastic bag','No food left inside.','Empty bags go in Calgary’s blue bin.'],jar:['Empty glass jar','Take the lid off.','Empty jars go in the blue bin.'],wrapper:['Empty chip bag','Shake out the crumbs.','Empty chip bags go in Calgary’s blue bin.'],sponge:['Old sponge','It is worn out.','Old sponges go in the black bin.'],floss:['Used floss','It cleaned your teeth.','Used floss goes in the black bin.'],tablet:['Old tablet','It has a battery.','Ask a grown-up for a drop-off trip.']};
 export const kid=q=>simple[q.id]||[q.title,q.description,q.explanation];
 export const listenButton=()=>'<button class="listen-button" data-action="listen" aria-label="Hear this again">🔊 <span>Listen</span></button>';
-export function hub(){return `<section class="screen academy-hub"><header><h1>Trash Panda Academy</h1><p>Pick an adventure!</p></header><div class="pack-cards">${packs.map(p=>`<button class="pack-card pack-${p.id}" data-learning-pack="${p.id}"><span class="pack-symbol" aria-hidden="true">${p.icon}</span><h2>${p.name}</h2><p>${p.line}</p><b>${p.status}</b></button>`).join('')}</div><nav class="hub-tools"><button data-action="closet">👕 Closet</button><button data-action="settings">⚙ Settings</button><button data-action="parents">For grown-ups</button><button data-action="teachers">For teachers</button></nav></section>`;}
-export function packPreview(id){const p=packs.find(p=>p.id===id)||packs[1];return `<h2 id="modal-title">${p.icon} ${p.name}</h2><p>Rocco’s next adventure!</p><p>This pack is a preview.</p><p>It is not playable yet.</p><button class="pink-button" data-action="close">Back to Academy</button>`;}
-export function cleanMap(progress,wallet){return `<section class="screen clean-map"><header><button data-action="home">← Academy</button><h1 tabindex="-1">Clean Town</h1><span>🪙 ${wallet.coins}</span></header><p>Three places. One cleaner town!</p><div class="clean-stages">${stages.map((s,i)=>{const open=unlocked(progress,i),done=progress.completed.includes(i),stars=done?stageStars(progress.best[i],s.ids.length):0;return `<button data-level="${i}" ${open?'':'disabled'} aria-label="${s.name}${open?'':', finish the previous level first'}"><img src="${A}new/${s.badge}.png" alt=""><h2>${i+1}. ${s.name}</h2><span>${open?(done?'★'.repeat(stars)+'☆'.repeat(3-stars):'Play!'):'🔒'}</span></button>`;}).join('')}<button class="ceremony-card" data-action="ceremony"><span>🏆</span><h2>Award ceremony</h2><b>${progress.completed.includes(2)?'Let’s celebrate!':'Finish all three levels'}</b></button></div><nav><button data-action="tutorial">👆 Show me</button><button data-action="progress">⭐ My progress</button><button data-action="closet">👕 Closet</button></nav></section>`;}
-export function tutorial(done=false,message=''){return `<section class="screen flow-tutorial"><header><button data-action="home">← Academy</button><h1 tabindex="-1">${done?'You did it!':'Let’s try together!'}</h1>${listenButton()}</header><p id="tutorial-message" role="status">${message||(done?'Food scraps go in the green bin.':'This apple core is a food scrap.')}</p><div class="tutorial-stage"><img class="tutorial-rocco" src="${A}rocco-cheer.png" alt="Rocco showing you"><div class="tutorial-item ${done?'sorted':''}"><img src="${A}Item_05_Apple_Core.png" alt="Apple core"><span aria-hidden="true">👇</span></div></div><div class="tutorial-bins">${['blue','green','black'].map(b=>`<button data-tutorial-bin="${b}" class="${b==='green'?'tutorial-target':''}" ${done?'disabled':''} aria-label="${b} bin"><img src="${A+b}.png" alt="${b} bin"></button>`).join('')}</div><p>${done?'Ready for your adventure?':'Tap the glowing green bin.'}</p><footer>${done?'<button class="pink-button" data-action="tutorial-done">Let’s play!</button>':'<button data-action="tutorial-demo">👆 Show me again</button>'}<button data-action="tutorial">↻ Start again</button></footer></section>`;}
 export function adultPanel(){return `<h2 id="modal-title">For grown-ups</h2><p><b>Play free.</b> Clean Town has three Calgary sorting levels, a closet, and an award ceremony. Tap or drag to sort. Listen buttons read the short clues when a suitable device voice is available.</p><p><b>Learning comes first.</b> A mistake shows a consequence. Children try the same item again, with the correct bin highlighted. Repeated practice costs nothing. First attempts determine stars; two stars unlock the next level.</p><p><b>Earned coins.</b> First-try correct answers earn 10 coins. Replay levels to earn more. Cosmetics do not affect learning. There are no coin purchases or ads in this version.</p><p><b>Our next steps.</b> Kitchen Safety and Street Smart are preview concepts. Future adult-purchased packs may include activities and certificates. No paid pack or checkout is available here.</p><p><b>Saved on this browser.</b> No player account is required. This demo saves progress and outfits locally. Read-aloud uses an available local English device voice; it stays off if none is available.</p><button class="soft-btn" data-action="story">Replay Clean Town story</button><button class="soft-btn" data-action="reset-prompt">Reset this player</button>`;}
 export function teacherPanel(){return `<h2 id="modal-title">For teachers</h2><p>Play Clean Town together or individually. There are 16 items across three short levels. Ask children to explain their choices, then use the full field notes for Calgary’s sorting guidance.</p><p>Short prompts, pictures, and optional read-aloud reduce reading demands. There is no timer or loss of lives. Children correct mistakes before moving on.</p><p><b>Classroom preview:</b> the code and leaderboard screens illustrate a future classroom feature. They do not connect devices or record a real class.</p><p>Lesson plans, activities, and classroom licences are proposed additions, not included products.</p><button class="pink-button" data-action="classroom">View classroom preview</button>`;}
+
+/* ======================================================================
+   Academy menu, Clean Town map and pack popups, assembled from Anaya's art.
+   Positions are % of the art, measured against her mockups.
+   ====================================================================== */
+const AC = 'public/assets/academy/';
+const box = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;${h == null ? '' : `height:${h}%;`}`;
+const img = (f, alt = '', cls = '') => `<img src="${AC}${f}" alt="${alt}" ${cls ? `class="${cls}"` : ''} draggable="false">`;
+const btn = (f, label, attrs, b, cls = '') => `<button class="ac-btn ${cls}" style="${box(b)}" ${attrs} aria-label="${label}">${img(f + '.webp')}</button>`;
+
+export function academyMenu(closetIcon = '') {
+  return `<section class="screen academy-menu" aria-label="Trash Panda Academy: pick an adventure">
+  ${img('menu-bg.webp', '', 'ac-bg')}
+  <h1 class="sr-only" tabindex="-1">Trash Panda Academy. Pick an adventure!</h1>
+  ${btn('card-clean', 'Clean Town: help Rocco sort. Play free.', 'data-learning-pack="clean"', [6.12, 31.45, 28.78, 49.8], 'ac-card')}
+  ${btn('card-kitchen', 'Kitchen Safety: coming soon.', 'data-learning-pack="kitchen"', [35.68, 32.03, 28.91, 49.22], 'ac-card')}
+  ${btn('card-street', 'Street Smart: coming soon.', 'data-learning-pack="street"', [65.49, 31.84, 28.52, 49.02], 'ac-card')}
+  ${btn('btn-home', 'Home', 'data-action="home"', [13.41, 84.96, 14.19, 8.01])}
+  ${btn('btn-settings', 'Settings', 'data-action="settings"', [28.78, 84.96, 15.62, 7.81])}
+  ${btn('btn-grownups', 'For grown-ups', 'data-action="parents"', [45.83, 84.96, 19.66, 7.81])}
+  ${btn('btn-teachers', 'For teachers', 'data-action="teachers"', [66.93, 84.96, 19.66, 7.81])}
+  <div class="ac-closet">${closetIcon}</div>
+</section>`;
+}
+
+/* Level nodes are cut from the map art itself: 0–3 star versions and a grey locked version. */
+const NODES = [[16.41, 38.57, 7.81], [25.26, 38.09, 7.94], [34.38, 37.4, 8.07]];
+const SOON = [[73.2, 42.5], [84.1, 43], [86.6, 61], [74.7, 69.1], [61.2, 70.8], [48.2, 70.1], [33.7, 75.7]];
+export function cleanTownMap(progress, wallet, hud) {
+  const done = progress.completed.includes(2);
+  const nodes = stages.map((s, i) => {
+    const open = unlocked(progress, i), cleared = progress.completed.includes(i), n = cleared ? stageStars(progress.best[i], s.ids.length) : 0;
+    return `<button class="ac-node ${open ? '' : 'locked'}" style="${box(NODES[i])}" data-level="${i}" ${open ? '' : 'aria-disabled="true"'} aria-label="Level ${i + 1}: ${s.name}${open ? (cleared ? `, ${n} of 3 stars` : ', ready to play') : ', locked. Finish the level before it.'}">${img(`node${i + 1}_${open ? n : 'locked'}.webp`)}</button>`;
+  }).join('');
+  const soon = SOON.map(([x, y], i) => `<button class="ac-hit" style="${box([x - 3.4, y - 6, 6.8, 11])}" data-action="coming-soon" aria-label="Level ${i + 4}: coming soon"></button>`).join('');
+  return `<section class="screen clean-town-map" aria-label="Clean Town level map">
+  ${img(done ? 'map-open.webp' : 'map-locked.webp', '', 'ac-bg')}
+  <h1 class="sr-only" tabindex="-1">Clean Town level map</h1>
+  ${hud.logo}
+  <div class="ac-wallet">${hud.hearts}${hud.coins}</div>
+  ${soon}
+  <button class="ac-hit" style="${box([13, 55, 17, 33])}" data-action="coming-soon" aria-label="Finish: graduation, coming soon"></button>
+  <button class="ac-hit ceremony" style="${box([41.5, 21, 27.5, 40])}" data-action="ceremony" aria-label="${done ? 'Award ceremony: watch Mayor Hoot celebrate' : 'Award ceremony: complete Level 3 to unlock'}"></button>
+  <button class="ac-hit" style="${box([4.5, 25, 13, 28])}" data-action="tutorial" aria-label="Rocco: show me how to play"></button>
+  ${nodes}
+  ${hud.back}${hud.help}${hud.progress}
+</section>`;
+}
+
+/* Coming-soon pack popups (Kitchen Safety, Street Smart). Notify Me is a demo: nothing is sent. */
+const POPS = {
+  kitchen: {base: 'pop-kitchen', ar: 1333 / 992, x: [84.5, 14.5, 12.5, 16.5], notify: [31.5, 76.8, 46.1, 16.1], name: 'Kitchen Safety', line: 'A fun, hands-on adventure to learn kitchen safety, avoid hazards, and cook with confidence! Coming soon, 4 dollars 99.'},
+  street: {base: 'pop-street', ar: 1338 / 1000, x: [84.5, 16.1, 11.7, 15.4], notify: [28.9, 76.7, 43.9, 15.4], name: 'Street Smart', line: 'Explore the town, make safe choices, and learn how to stay street smart! Coming soon, 4 dollars 99.'},
+};
+export function packPopup(id, notified = false) {
+  const p = POPS[id] || POPS.kitchen;
+  const notify = notified
+    ? `<div class="ac-notified" style="${box(p.notify)}" role="status"><b>✓ You’re on the list!</b><small>Demo only: nothing is sent.</small></div>`
+    : `<button class="pz-ctl" style="${box(p.notify)}" data-notify="${id}" aria-label="Notify me when ${p.name} is ready">${img('pop-notify.webp')}</button>`;
+  return `<section class="pz-panel ac-pop" style="--ar:${p.ar.toFixed(4)};--f:.66" role="document" aria-label="${p.name}">
+  <h2 id="modal-title" class="sr-only">${p.name}. ${p.line}</h2>${img(p.base + '.webp', '', 'pz-base')}
+  ${notify}
+  <button class="pz-ctl pz-x" style="${box(p.x)}" data-action="close" aria-label="Close">${img('pop-x.webp')}</button>
+</section>`;
+}
