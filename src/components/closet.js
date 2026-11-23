@@ -43,7 +43,8 @@ export function closet(outfit, wallet, progress) {
     }).join('') +
     `<div class="closet-slot locked" style="${box(CELLS.badge[4])}" aria-label="More badges coming soon">${picture('new/Marker_Locked.png', '', 'slot-lock')}<span class="slot-name">More soon!</span></div>`;
   return `<section class="screen tpa-closet" aria-label="Rocco’s Closet">
-  ${ui(R + 'Closet_Background_Empty_Grid_v2', '', 'tpa-closet-bg')}
+  ${ui(R + 'Closet_Background_Empty_Grid_v4', '', 'tpa-closet-bg')}
+  <p class="tpa-closet-tip">Tap to wear it · earn 10 coins for every item you sort right</p>
   <h1 class="sr-only" tabindex="-1">Rocco’s Closet</h1>
   <button class="tpa-closet-back" data-action="home" aria-label="Back to home">${ui(R + 'Button_Back')}</button>
   ${wallet ? coinCounter(wallet.coins, 'tpa-closet-coins') : ''}

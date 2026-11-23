@@ -10,7 +10,7 @@ export function shuffle(items, random = Math.random) {
 export function createGame(items, random = Math.random) {
  if (!items.length) throw new Error('A game needs questions');
  const regular = items.filter(i => !i.boss), boss = items.filter(i => i.boss);
- return { items: [...shuffle(regular, random), ...boss], index: 0, answers: [], score: 0, streak: 0, bestStreak: 0, phase: 'question' };
+ return { items: [...shuffle(regular, random), ...boss], index: 0, answers: [], score: 0, streak: 0, bestStreak: 0, mistakes: 0, phase: 'question' };
 }
 export function answer(state, bin) {
  if (state.phase !== 'question' || !BINS.includes(bin)) return state;
@@ -20,15 +20,15 @@ export function answer(state, bin) {
  const earned = correct && firstTry ? 100 : 0;
  const streak = firstTry ? (correct ? state.streak + 1 : 0) : state.streak;
  const record = { id: item.id, chosen: bin, correct };
- return { ...state, phase: 'feedback', lastAttempt: { ...record, earned }, score: state.score + earned, streak, bestStreak: Math.max(streak, state.bestStreak), answers: firstTry ? [...state.answers, record] : state.answers };
+ return { ...state, phase: 'feedback', lastAttempt: { ...record, earned, firstTry }, score: state.score + earned, streak, bestStreak: Math.max(streak, state.bestStreak), mistakes: (state.mistakes || 0) + (!correct && firstTry ? 1 : 0), answers: firstTry ? [...state.answers, record] : state.answers };
 }
 export function retry(state) {
  if (state.phase !== 'feedback' || state.lastAttempt?.correct !== false) return state;
  return { ...state, phase: 'question' };
 }
 export function advance(state) {
- if (state.phase !== 'feedback' || (!state.lastAttempt?.correct && !state.campaign)) return state;
- return state.index + 1 === state.items.length ? { ...state, phase: 'results' } : { ...state, index: state.index + 1, lastAttempt: null, phase: 'question' };
+ if (state.phase !== 'feedback' || !state.lastAttempt?.correct) return state;
+ return state.index + 1 === state.items.length ? { ...state, phase: 'results' } : { ...state, index: state.index + 1, lastAttempt: null, guided:false, phase: 'question' };
 }
 export function rank(correct, total) {
  const ratio = correct / total;
@@ -39,5 +39,5 @@ export function restartLevel(state, startIndex) {
  if (!Number.isInteger(startIndex) || startIndex < 0 || startIndex >= state.items.length) return state;
  const previousIds = new Set(state.items.slice(0, startIndex).map(item => item.id));
  const answers = state.answers.filter(a => previousIds.has(a.id));
- return { ...state, index: startIndex, answers, score: answers.filter(a => a.correct).length * 100, streak: 0, lastAttempt: null, phase: 'question' };
+ return { ...state, index: startIndex, answers, score: answers.filter(a => a.correct).length * 100, streak: 0, lastAttempt: null, guided:false, phase: 'question' };
 }

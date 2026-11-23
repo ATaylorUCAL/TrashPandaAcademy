@@ -1,3 +1,4 @@
+import {kid,listenButton} from './flow.js';
 import {heartsLeft} from '../game/campaign.js';
 import { rank } from '../game/engine.js';
 import { picture, artButton, iconButton, art, A } from './ui.js';
@@ -25,19 +26,19 @@ export function welcome(best, outfit) {
   return `<section class="screen home-screen" aria-label="Trash Panda Academy home">
   <h1 class="sr-only">Trash Panda Academy</h1>
   <nav class="home-grownups" aria-label="For grown-ups">${homeAsset('for-teachers-v1.png', 'For Teachers', 'teachers')}${homeAsset('for-parents-v1.png', 'For Parents', 'parents')}</nav>
-  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${iconButton('new/Button_Map_Circular.png','Town map','map')}${homeAsset('coin-shop-blue-v3.png', 'Coin shop', 'coins', 'home-circle')}${homeAsset('closet-blue-icon-v1.png', 'Rocco’s Closet', 'closet', 'home-circle')}</div>
+  <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('closet-blue-icon-v1.png', 'Rocco’s Closet', 'closet', 'home-circle')}</div>
   ${picture('logo.png', 'Trash Panda Academy', 'home-logo')}
   <img class="home-opener" src="public/assets/button-options/rocco-opener-v1.png" alt="Rocco smiling and welcoming you" draggable="false">
-  <div class="home-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'home-play')}${homeAsset('how-to-play-reference-v2.png', 'How to Play', 'help', 'home-help')}</div>
+  <div class="home-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'home-play')}</div>
   <span class="edition-tag">Calgary edition</span>
 </section>`;
 }
 
 /* ----------------------------------------------------------------- Story */
 export const storyBeats = [
-  { title: 'Rocco’s first day', text: 'Rocco just got his very first job: sorting the town’s waste. He has a cap, a vest, and a clipboard!' },
-  { title: 'Uh oh…', text: 'But banana peels, boxes, bottles, cans… everything looks the same to Rocco. Where does it all go?!' },
-  { title: 'He needs YOU', text: 'There are three carts: blue, green and black. Help Rocco put every item in the right one!' },
+  { title: 'Rocco’s first day', text: 'Meet Rocco. Let’s clean our town!' },
+  { title: 'Uh oh…', text: 'So much rubbish! Where does it go?' },
+  { title: 'He needs YOU', text: 'Pick a bin. Help Rocco sort!' },
 ];
 
 export function story(step) {
@@ -47,7 +48,7 @@ export function story(step) {
   <div class="story-dots" aria-hidden="true">${storyBeats.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>
   <div class="story-card">
     <h1 id="story-title" tabindex="-1">${beat.title}</h1>
-    <p>${beat.text}</p>
+    <p>${beat.text}</p>${listenButton()}
     ${last ? `${artButton('new/Button_Lets_Go.png','Let’s go!','story-done','story-next')}` : `${artButton('new/Button_Next.png', 'Next', 'story-next', 'story-next')}`}
   </div>
 </section>`;
@@ -61,7 +62,7 @@ export function howTo() {
   <ol class="howto-steps">
     <li><div class="howto-pic"><img src="${A}Item_01_Banana_Peel.png" alt=""><img class="howto-tap" src="${A}final/Gesture_Tap.png" alt=""></div><b>1. Pick it up</b><span>Read Rocco’s clue, then grab the item.</span></li>
     <li><div class="howto-pic"><img src="${A}final/Demo_Item_To_Compost_Bin.png" alt=""></div><b>2. Drag it to a bin</b><span>Or tap a bin. Keys 1, 2, 3 work too!</span></li>
-    <li><div class="howto-pic stacked"><img class="howto-tag" src="${A}tag-correct.png" alt=""><img src="${A}final/Rocco_08_Presenting_Teaching.png" alt=""></div><b>3. Learn why</b><span>Rocco explains the rule. Mistakes teach us. Three hearts per level.</span></li>
+    <li><div class="howto-pic stacked"><img class="howto-tag" src="${A}tag-correct.png" alt=""><img src="${A}final/Rocco_08_Presenting_Teaching.png" alt=""></div><b>3. Learn why</b><span>Rocco explains the rule. Mistakes teach us. Try again. Keep learning.</span></li>
   </ol>
   <div class="howto-bins">
     ${[['recycling', 'Blue · Recycling', 'Empty, clean packaging'], ['compost', 'Green · Compost', 'Food scraps & yard waste'], ['garbage', 'Black · Garbage', 'What can’t be recycled or composted']]
@@ -72,87 +73,118 @@ export function howTo() {
 }
 
 /* ------------------------------------------------------------------ Game */
-function heartsFor(s) {
-  if(s.campaign)return heartsLeft(s);
-  const { start, count } = levelOf(s.index);
-  const wrong = s.answers.slice(start, start + count).filter(a => !a.correct).length;
-  return Math.max(0, 3 - wrong);
-}
-function hud(s, practice) {
-  const { level, start, count } = levelOf(s.index), hearts = heartsFor(s);
+function heartsFor(s) { return s.campaign ? heartsLeft(s) : 3; }
+const levelName = s => s.classroom ? 'Classroom challenge' : s.campaign ? `Level ${s.level + 1}: ${levels[s.level].name}` : 'Practice round';
+const coinIcon = `<img class="coin-ico" src="public/assets/art/shop/coin.png" alt="">`;
+
+function hud(s) {
+  const count = s.items.length, hearts = heartsFor(s);
   return `<header class="game-hud">
-    ${heartsPill(hearts)}
-    <div class="level-pill"><span>${s.classroom?'Classroom challenge':practice ? 'Practice round' : `Level ${level + 1}: ${levels[level].name}`}</span>
-      <div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${s.index-start}"><i style="width:${100 * (s.index-start) / count}%"></i></div>
-      <small>Item ${s.index-start+1} of ${count}</small></div>
-    <div class="score"><img src="${A}gold-star.png" alt=""><span>${s.score}</span><span class="sr-only">points</span></div>
+    <span class="learning-label">🌱 Keep learning</span>
+    <div class="level-pill"><span>${levelName(s)}</span>
+      <div class="progress" role="progressbar" aria-label="Items sorted" aria-valuemin="0" aria-valuemax="${count}" aria-valuenow="${s.index}"><i style="width:${100 * s.index / count}%"></i></div>
+      <small>Item ${s.index + 1} of ${count}</small></div>
+    <div class="score" aria-label="${s.score} points"><b>${s.score}</b><small>PTS</small></div>
     ${iconButton('final/Icon_Pause.png','Pause','pause','hud-exit')}${iconButton('back.png', 'Back to home', 'exit', 'hud-exit')}
   </header>`;
 }
 
 export function play(s, practice, outfit) {
-  const q = s.items[s.index], done = s.phase === 'feedback', { level } = levelOf(s.index);
-  if (done) return feedback(s, practice);
+  const q = s.items[s.index];
+  if (s.phase === 'feedback') return feedback(s, practice, outfit);
   const dressed = outfit?.hat !== 'classic' || outfit?.back !== 'none' || Number.isInteger(outfit?.badge);
-  const { start, count } = levelOf(s.index), cleanliness = (s.index - start) / count;
-  const finalLevel = level === levels.length - 1;
-  return `<section class="screen game-screen level-${level}" aria-label="Sorting game">
+  const cleanliness = s.index / s.items.length, finalLevel = s.campaign && s.level === 2;
+  const firstBossLook = q.boss && !s.answers.some(a => a.id === q.id);
+  const hint = s.guided ? `<span class="hint-line">Try the glowing bin!</span>` : s.hintFor === q.id ? `<span class="hint-line">💡 ${s.hint}</span>` : '';
+  return `<section class="screen game-screen level-${s.campaign ? s.level : 0} ${q.boss ? 'boss-item' : ''}" aria-label="Sorting game">
   <div class="bg-dirty" style="opacity:${(1 - cleanliness).toFixed(2)}" aria-hidden="true"></div>
-  ${hud(s, practice)}
+  ${hud(s)}
   <div class="coach">
     ${dressed ? avatar(outfit, 'coach-rocco', 'rocco-think-hatless.png') : picture('rocco-think.png', 'Rocco thinking about where this belongs', 'coach-rocco')}
-    ${picture('thinking-question.png', '', 'thinking-question')}<div class="bubble coach-bubble">
-      <h1 id="item-title" tabindex="-1">${q.title}!<br><span>Where does it go?</span></h1>
+    ${picture('thinking-question.png', '', 'thinking-question')}<div class="bubble coach-bubble ${hint ? 'has-hint' : ''}">
+      <h1 id="item-title" tabindex="-1">${kid(q)[0]}<br>${hint || `<small class="kid-clue">${kid(q)[1]}</small><span>Where does it go?</span>`}</h1>
     </div>
   </div>
+  ${listenButton()}
   ${picture('counter-panel.png', '', 'table')}
   <div class="item-station">
     <button class="draggable-item" id="sorting-item" aria-label="Pick up ${q.title}. Drag to a bin or tap a bin below." aria-describedby="drag-instructions"><img src="${q.asset}" alt="${q.title}" draggable="false"></button>
     <span class="sr-only" id="drag-instructions">Drag it to a bin, or tap a bin.</span>
   </div>
-  ${finalLevel ? `<button class="drop-bin dropoff" data-bin="dropoff" aria-label="Special drop-off. Keyboard 4."><span class="dropoff-sign"><b>Drop-off</b><small>not for any cart</small></span><span class="drop-label">Drop here!</span></button>` : ''}
+  ${finalLevel ? `<button class="drop-bin dropoff ${s.guided&&q.bin==='dropoff'?'guided-target':''}" data-bin="dropoff" aria-label="Special drop-off, for things that don’t go in any cart. Keyboard 4."><span class="dropoff-sign"><span class="dropoff-icon" aria-hidden="true">🔋</span><b>Special<br>Drop-off</b><small>not for any cart</small></span><span class="drop-label">Drop here!</span></button>` : ''}
   <div class="bins" role="group" aria-label="Drop the item into a bin">
-    ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
+    ${['blue', 'green', 'black'].map((b, i) => `<button class="drop-bin ${b} ${s.guided&&q.bin===b?'guided-target':''}" data-bin="${b}" aria-label="${binNames[b]}, ${b} bin. Keyboard ${i + 1}.">${picture(b + '.png')}<span class="drop-label">Drop here!</span></button>`).join('')}
   </div>
+  ${firstBossLook ? `<div class="boss-splash" aria-hidden="true"><b>BOSS ROUND!</b><span>Not every item goes in a cart…</span></div><p class="sr-only" role="status">Boss round! This one may not go in any cart.</p>` : ''}
 </section>`;
 }
 
-export function feedback(s) {
-  const q = s.items[s.index], correct = s.lastAttempt.correct;
+const roccoPose = (outfit, pose, fallback, alt, cls) => {
+  const dressed = outfit && (outfit.hat !== 'classic' || outfit.back !== 'none' || Number.isInteger(outfit.badge));
+  return dressed ? avatar(outfit, cls, `rocco-${pose}-hatless.png`) : picture(fallback, alt, cls);
+};
+
+export function feedback(s, practice, outfit) {
+  const q = s.items[s.index], correct = s.lastAttempt.correct, earned = s.lastAttempt.earned;
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
-  return `<section class="screen feedback-screen ${correct ? 'correct' : 'incorrect'}" aria-label="Sorting feedback">
-  ${correct ? confetti() : ''}<img class="feedback-tag" src="${tag}" alt="${correct ? 'Correct!' : 'Not quite!'}">
-  ${picture('new/feedback-glow.png','','feedback-glow')}${picture(correct ? 'rocco-cheer.png' : 'rocco-oops.png', 'Rocco ' + (correct ? 'celebrating' : 'encouraging you'), 'feedback-rocco')}
+  const reward = correct ? (earned ? `<div class="reward-chips" aria-label="Plus ${earned} points${s.campaign && !s.classroom ? ' and 10 coins' : ''}"><span class="chip pts">+${earned} pts</span>${s.campaign && !s.classroom ? `<span class="chip coins">${coinIcon}+10</span>` : ''}</div>` : `<div class="reward-chips"><span class="chip retry">Got it on the retry!</span></div>`) : '';
+  return `<section class="screen feedback-screen ${correct ? 'correct' : 'incorrect'} ${q.boss && correct ? 'boss-cleared' : ''}" aria-label="Sorting feedback">
+  ${correct ? confetti() : ''}<img class="feedback-tag" src="${tag}" alt="${correct ? 'Correct!' : 'Not quite!'}">${reward}
+  ${q.boss && correct ? '<div class="stamp boss-stamp" aria-hidden="true">BOSS CLEARED!</div>' : ''}
+  ${picture('new/feedback-glow.png','','feedback-glow')}${correct ? roccoPose(outfit, 'cheer', 'rocco-cheer.png', 'Rocco celebrating', 'feedback-rocco') : picture('rocco-oops.png', 'Rocco encouraging you', 'feedback-rocco')}
   <div class="feedback-content"><div class="bubble feedback-bubble" id="feedback" tabindex="-1" aria-label="Answer explanation">
-    <p>${correct ? 'Nice! ' : 'Oops! '}${q.explanation}</p>
+    <p>${kid(q)[2]}</p>${listenButton()}
   </div>
+  <button class="source-link" data-action="adult-detail">For grown-ups · Why?</button>
   <div class="feedback-action">${correct ? artButton('new/Button_Next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : artButton('new/Button_Try_Again.png', 'Try again', 'retry')}</div></div>
 </section>`;
 }
 
-export function results(s, practice, best, coinsEarned = 0) {
-  const right = s.answers.filter(a => a.correct).length, total = s.items.length;
-  const stars = right === total ? 3 : right >= total * .75 ? 2 : right >= total * .5 ? 1 : 0;
-  return `<section class="screen result-screen" aria-label="Round results">
-  ${sparkle()}${confetti()}
-  <img class="results-tag" src="${A}tag-great.png" alt="">
-  <h1 class="sr-only" tabindex="-1">Great job! ${rank(right, total)}</h1>
-  <div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}gold-star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>
-  ${picture('rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
+const learnButtons = (missed) => `<div class="learn-actions">${missed ? '<button class="soft-btn" data-action="practice">↻ Practise missed items</button>' : ''}<button class="soft-btn" data-action="review">📒 Review my answers</button></div>`;
+const starsRow = stars => `<div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}gold-star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>`;
+const banner = (stars, perfect) => stars >= 2
+  ? `<img class="results-tag" src="${A}tag-great.png" alt="${perfect ? 'Perfect!' : 'Great job!'}">${perfect ? '<div class="stamp perfect-stamp" aria-hidden="true">PERFECT!</div>' : ''}`
+  : `<div class="text-banner" role="img" aria-label="Almost there!">Almost there!</div>`;
+
+/* Practice rounds (missed items only). */
+export function results(s, practice, best, coinsEarned = 0, outfit) {
+  const right = s.answers.filter(a => a.correct).length, total = s.items.length, stars = Math.min(3, right === total ? 3 : right >= total * .6 ? 2 : right >= total * .4 ? 1 : 0);
+  return `<section class="screen result-screen" aria-label="Practice results">
+  ${stars >= 2 ? sparkle() + confetti() : ''}${banner(stars, right === total)}
+  <h1 class="sr-only" tabindex="-1">Practice done: ${right} of ${total} right on the first try.</h1>
+  ${starsRow(stars)}
+  ${roccoPose(outfit, 'medal', 'rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
   <div class="bubble pill results-bubble">
-    <p class="results-total">You sorted <b>${right}/${total}</b></p>
-    <p class="results-rank">${rank(right, total)}</p>
-    <p class="results-points">${s.score} points${practice ? '' : ` · Best ${best}`}${coinsEarned ? ` · +${coinsEarned} coins this level` : ''}</p>
+    <p class="results-total">Practice: <b>${right}/${total}</b></p>
+    <p class="results-rank">${right === total ? 'You’ve got these now!' : 'Keep practising, you’re learning!'}</p>
   </div>
   <div class="result-actions">
     ${artButton('new/Button_Go_to_Map_Green.png','Go to Map','map')}
-    ${artButton('home-nov13.png', 'Home', 'home')}
-    <div class="result-links">
-      ${right < total ? '<button class="text-button" data-action="practice">Practise missed items</button>' : ''}
-      <button class="text-button" data-action="review">Review my answers</button>
-      <button class="text-button" data-action="closet">Dress up Rocco</button>
-    </div>
+    ${learnButtons(right < total)}
   </div>
+</section>`;
+}
+
+/* End of a campaign level: honest about the result. Passing needs 2+ stars. */
+export function levelComplete(s, info, outfit) {
+  const { level, right, total, stars, passed, coins, newBest } = info, perfect = right === total, next = levels[level + 1];
+  const needed = Math.ceil(total * .6);
+  const line = passed ? (level < 2 ? `Next up: ${next.name}` : 'Award ceremony unlocked!') : `Get ${needed} of ${total} right to clear this level.`;
+  return `<section class="screen levelup-screen level-${level} ${passed ? '' : 'not-passed'}" aria-label="Level ${passed ? 'complete' : 'result'}">
+  ${passed ? sparkle() + confetti() : ''}${banner(passed ? Math.max(stars, 2) : stars, perfect)}
+  <h1 class="sr-only" tabindex="-1">${passed ? (perfect ? 'Perfect!' : 'Great job!') : 'Almost there!'} Level ${level + 1}: ${right} of ${total} right on the first try. ${stars} of 3 stars.</h1>
+  ${starsRow(stars)}
+  ${passed ? roccoPose(outfit, 'medal', 'rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco') : picture('rocco-oops.png', 'Rocco cheering you on', 'results-rocco')}
+  <div class="bubble pill results-bubble">
+    <p class="results-total">Level ${level + 1}${passed ? ' clean!' : ':'} <b>${right}/${total}</b></p>
+    <p class="results-rank">${line}</p>
+    <p class="results-points">${s.score} pts · <span class="coin-line">${coinIcon}+${coins}</span>${newBest ? ' · New best!' : ''}</p>
+  </div>
+  ${passed ? picture('new/' + ['Badge_01_Neighbourhood', 'Badge_02_Park', 'Badge_03_Clean_Town'][level] + '.png', 'Badge earned', 'earned-badge') : ''}
+  <div class="result-actions">${passed
+    ? (level < 2 ? artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next') : `<button class="soft-btn big gold" data-action="ceremony">🏆 Award Ceremony</button>`) + artButton('new/Button_Restart_Level.png', 'Play this level again', 'level-retry')
+    : artButton('new/Button_Restart_Level.png', 'Try this level again', 'level-retry') + artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next')}
+    ${learnButtons(!perfect)}</div>
 </section>`;
 }
 
@@ -184,23 +216,5 @@ export function gate(g, packId) {
 const sparkle = () => `<div class="sparkles" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<img class="sparkle s${i}" src="${A}gold-star.png" alt="">`).join('')}</div>`;
 
 /* --------------------------------------------------------- Level complete */
-export function levelComplete(s, finishedLevel) {
-  const { start, count } = { start: levels.slice(0, finishedLevel).reduce((n, l) => n + l.count, 0), count: levels[finishedLevel].count };
-  const right = s.answers.slice(start, start + count).filter(a => a.correct).length;
-  const stars = right === count ? 3 : right >= count * .6 ? 2 : 1;
-  const next = levels[finishedLevel + 1];
-  return `<section class="screen levelup-screen level-${finishedLevel}" aria-label="Level complete">
-  ${sparkle()}${confetti()}
-  <img class="results-tag" src="${A}tag-great.png" alt="Great job!">
-  <div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}gold-star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>
-  ${picture('rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
-  <div class="bubble pill results-bubble">
-    <p class="results-total">Level ${finishedLevel + 1} clean! <b>${right}/${count}</b></p>
-    <p class="results-rank">Next up: ${next.name}</p>
-  </div>
-  ${picture('new/'+['Badge_01_Neighbourhood','Badge_02_Park','Badge_03_Clean_Town'][finishedLevel]+'.png','New badge earned','earned-badge')}<div class="result-actions">${artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next')}${artButton('new/Button_Restart_Level.png', 'Play this level again', 'level-retry')}</div>
-</section>`;
-}
-
 function confetti() { return `<div class="confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--x:${(i*37)%100}%;--delay:${(i%6)*.08}s;--hue:${i*43}deg"></i>`).join('')}</div>`; }
 function levelMap(done) { return `<ol class="level-map" aria-label="Level progress">${levels.map((l,i)=>`<li class="${i<=done?'complete':''} ${i===done+1?'current':''}"><span>${i<=done?'✓':i+1}</span>${l.name}</li>`).join('')}</ol>`; }

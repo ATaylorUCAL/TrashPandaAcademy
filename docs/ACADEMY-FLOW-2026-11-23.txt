@@ -1,0 +1,51 @@
+TRASH PANDA ACADEMY — NOVEMBER 23 MORNING HANDOFF
+
+CURRENT BUILD
+Project: /Users/anayataylor/Projects/TrashPandaAcademy
+Preview: http://localhost:4180/
+Start if needed: run `node server.mjs` from the project directory.
+This is the current Nov20 build with the Nov23 flow changes applied. Prior fixes were preserved. No deployment or external services were added.
+
+NEW FLOW
+Academy pack picker → Clean Town (free) → first-time story → interactive apple-core tutorial → three-level map → gameplay → results → award ceremony.
+Returning players skip completed onboarding. “Show me” on the map reopens the tutorial. “For grown-ups → Replay Clean Town story” replays onboarding without erasing progress.
+
+IMPLEMENTED
+- Academy with one playable pack and two clearly marked future concepts: Kitchen Safety and Street Smart. Names/art are placeholders for your morning UI pass.
+- Three real levels and ceremony; no wall of seven unreachable level buttons.
+- Short child-facing clues/explanations across all 16 items; full explanations remain behind “For grown-ups · Why?” with the existing City source link.
+- Listen buttons on story, clues, explanations, consequences, tutorial and ending. Tutorial requests speech on entry. Uses only an available local English device voice. Text/visual fallback if unavailable. No hosted voice service.
+- Tutorial: apple illustration, highlighted green bin, moving demonstration, wrong-choice guidance and successful sorting before proceeding.
+- Guided retries highlight the correct destination. Same item must be corrected before moving on. Repeated attempts do not add score or additional mistake records.
+- Learning-first decision for this version: no heart-based forced game over. First attempts still determine stars and passing; correcting everything after wrong first attempts does NOT falsely unlock the next level. Two stars / 60% first-try accuracy still needed to advance.
+- Earned cosmetic coins remain repeatable. No coin shop or rewarded-ad route in the new flow. Adult panel explains the proposed pack/materials model.
+- Existing two progress achievements, wardrobe, saved progress, per-level scores, boss and award sequence retained.
+- Teacher information is readable live text. Classroom screens remain explicitly a non-live preview, not device-to-device play.
+- Settings completion says Done, reflecting immediate saving.
+- Landscape-only orientation preserved.
+
+VERIFIED
+33 automated tests passed: scoring, asset availability, progression, repeated mistakes, no false pass, achievements, wardrobe, drag targeting, new flow and local-only voice selection.
+Browser: tutorial wrong/correct choices, guided retry, correction gets zero points, all 16 items across three levels, score resets between levels, results, ceremony, future pack preview, adult panels, settings close, classroom disclosure, story replay entry.
+Phone-size landscape (844×390) hub and portrait rotation guard checked. Final gameplay screenshot inspected. Browser error log was empty at end.
+Narration button invoked without a browser error; audio quality/listening is NOT verified. Safari-specific playback/voice support still needs your morning check. No child usability study performed.
+
+MORNING UI / DEMO CHECKS
+1. Replace the simple Academy/map/tutorial visuals with your final UI art. Keep the actual labels/buttons as live controls. New layout is in src/components/flow.js and the end of src/styles.css.
+2. On the actual presentation browser, click Listen with sound on. Confirm a local English voice is installed and audible. Recorded Rocco/Hazel voices are future work.
+3. Rehearse: Academy → Clean Town → Show me → Level 1 → deliberately wrong choice → consequence → glowing retry → correct explanation → closet → adult/teacher information.
+4. To show the story without deleting progress: Academy → For grown-ups → Replay Clean Town story. For a completely fresh player use a separate browser profile. The testing browser has completed campaign progress from the playthrough; this is not evidence that a new player begins unlocked.
+5. The new interface is a functional scaffold for your visual update. Existing illustration polish, alternative costume assets and additional curriculum questions were not expanded tonight.
+
+HONEST PRESENTATION BOUNDARIES
+Built: recycling pack, guided practice, device narration integration, cosmetics, three levels, two achievements, local saves, ending.
+Preview: additional pack cards and classroom code/leaderboard screens.
+Future: real classroom connection, paid checkout, downloadable learning kits/certificates, recorded character voices, other playable learning packs.
+No financial forecast, legal compliance claim, curriculum certification or learning-outcome claim was added to the game.
+
+BACKUP / CHANGE LOCATIONS
+Pre-change source backup: docs/backups/2026-11-23-pre-academy/
+New modules: src/components/flow.js, src/game/narration.js
+Updated: src/app.js, src/components/views.js, src/components/campaign.js, src/components/overhaul.js, src/game/engine.js, src/styles.css, tests/game.test.js, tests/campaign.test.js
+Added tests: tests/flow.test.js
+Existing uncommitted Nov20 changes remain uncommitted and were not reset. Legacy unused shop/game-over/map functions and artwork remain on disk for reversibility; they are not part of the new user flow. Design-mode support remains for the morning visual pass.

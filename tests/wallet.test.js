@@ -17,11 +17,11 @@ test('buying an accessory deducts its price once and unlocks it', () => {
   assert.ok(!canBuy(w, 'tiara')); assert.equal(buy(w, 'tiara'), w);
   assert.ok(!canBuy(w, 'wings')); assert.equal(buy(w, 'wings').coins, w.coins);
 });
-test('coin packs add coins and the grown-up gate asks a sum', () => {
+test('coin packs add coins and the grown-up gate asks a two-digit multiplication', () => {
   const w = addPack(normalizeWallet(null), 'medium');
   assert.equal(w.coins, packs.find(p => p.id === 'medium').coins);
   assert.equal(addPack(w, 'nope'), w);
-  const g = makeGate(() => 0.5); assert.match(g.question, /What is \d+ \+ \d+\?/); assert.equal(g.answer, 9 + 6);
+  const g = makeGate(() => 0.5); assert.match(g.question, /What is \d\d × \d\?/); assert.equal(g.answer, 16 * 7);
 });
 test('levels are 5 / 5 / 6 and the boss item lands in the final level', () => {
   assert.deepEqual(levels.map(l => l.count), [5, 5, 6]);

@@ -24,10 +24,10 @@ const PANELS = {
   shop:     {base: 'Coin_Shop_Popup__Popup_Coin_Shop_Base_Clean', ar: 1400 / 937, f: .86, x: [93.9, 12.7, 7.6], close: 'Coin_Shop_Popup__Button_Close_X'},
   award:    {base: 'Award_Ceremony_Locked_Popup__Popup_Award_Ceremony_Locked_Base_Clean', ar: 1147 / 1075, f: .56, x: [91.1, 17.5, 9.5], close: 'Award_Ceremony_Locked_Popup__Button_Close_X'},
   settings: {base: 'Compact_Settings_UI__v2-separated__Settings_Panel_Blank', ar: 1400 / 766, f: .70, x: [89.5, 18.5, 9.5], close: 'Compact_Settings_UI__v2-separated__Button_Close_X'},
-  progress: {base: 'Progress_Dashboard_Layered__Progress_Dashboard_Base', ar: 1400 / 805, f: .94, x: [93.4, 12.6, 7.9], close: 'Progress_Dashboard_Layered__Button_Close_X'},
-  achieve:  {base: 'Achievement_Gallery_Layered__Achievement_Gallery_Base', ar: 1400 / 803, f: .94, x: [92.6, 13.5, 7.1], close: 'Achievement_Gallery_Layered__Button_Close_X'},
+  progress: {base: 'Progress_Dashboard_Layered__Progress_Dashboard_Base_v2', ar: 1400 / 805, f: .94, x: [93.4, 12.6, 7.9], close: 'Progress_Dashboard_Layered__Button_Close_X'},
+  achieve:  {base: 'Achievement_Gallery_Layered__Achievement_Gallery_Base_v2', ar: 1400 / 559, f: .9, x: [92.6, 19.32, 7.1], close: 'Achievement_Gallery_Layered__Button_Close_X'},
   teachers: {base: 'For_Teachers_Popup__Popup_For_Teachers_Base', ar: 1359 / 1086, f: .70, x: [93.5, 14, 8.6], close: 'For_Teachers_Popup__Button_Close_X'},
-  class:    {base: 'Teacher_Leaderboard_Popup__Popup_Teacher_Leaderboard', ar: 1375 / 985, f: .76, x: [94.6, 15.6, 7.2], close: 'Teacher_Leaderboard_Popup__Button_Close_X'},
+  class:    {base: 'Teacher_Leaderboard_Popup__Popup_Teacher_Leaderboard_v2', ar: 1375 / 985, f: .76, x: [94.6, 15.6, 7.2], close: 'Teacher_Leaderboard_Popup__Button_Close_X'},
   gate:     {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Ask_Grown_Up_Blank', ar: 1400 / 890, f: .70, x: [91.8, 17.3, 9.3], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
   added:    {base: 'Parent_Gate_and_Coin_Success_Popups__Popup_Coins_Added_Blank', ar: 1400 / 807, f: .66, x: [91.8, 24.2, 8.6], close: 'Parent_Gate_and_Coin_Success_Popups__Button_Close_X'},
 };
@@ -68,20 +68,19 @@ export function comingPanel() {
     control('Coming_Soon_Popup__Button_Got_It', 'Got it', 'close', [35.5, 76.5, 31, 15]));
 }
 
-export function retryPanel() {
+export function retryPanel(showAd = true) {
   const f = 'Fresh_Start_Retry_Popup__';
-  return panel('retry', 'Fresh start? That is three mistakes. Your coins and badges are safe. Restart this level with three full hearts.',
+  return panel('retry', 'Fresh start? That is three mistakes. Your coins and badges are safe. Restart this level with three full hearts.' + (showAd ? ' Or a grown-up can watch a demo ad for one heart and a hint.' : ''),
     control(f + 'Button_Restart_Level', 'Restart level', 'restart-current', [38.8, 61, 47, 15]) +
-    control(f + 'Button_Watch_Demo_Ad_Refill_Hearts', 'Watch demo ad and refill hearts', 'demo-ad', [30.5, 76.6, 33.6, 12.6]) +
-    control(f + 'Button_Go_to_Map', 'Go to map', 'map', [64.6, 76.6, 29.2, 12.6]), {closeAction: 'map'});
+    (showAd ? control(f + 'Button_Watch_Demo_Ad_Refill_Hearts', 'Grown-ups: watch a demo ad for one heart and a hint', 'demo-ad', [30.5, 76.6, 33.6, 12.6]) : '') +
+    control(f + 'Button_Go_to_Map', 'Go to map', 'map', showAd ? [64.6, 76.6, 29.2, 12.6] : [47.3, 76.6, 29.2, 12.6]), {closeAction: 'map'});
 }
 
 export function insufficientPanel(cost, coins) {
   const f = 'Not_Enough_Coins_Popup__';
-  return panel('broke', `Not enough coins. This costs ${cost} coins and you have ${coins}.`,
+  return panel('broke', `Not enough coins. This costs ${cost} coins and you have ${coins}. Sort more items to earn coins.`,
     text([45, 40.6, 9.8, 7.6], `<b>${cost}</b>`, 'pz-chip') + text([82.5, 40.6, 11.3, 7.6], `<b>${coins}</b>`, 'pz-chip') +
-    control(f + 'Button_Coin_Shop', 'Coin shop', 'coins', [28.9, 66.5, 30.4, 14.6]) +
-    control(f + 'Button_Keep_Sorting', 'Keep sorting', 'close', [61.6, 66.5, 31.3, 14.6]));
+    control(f + 'Button_Keep_Sorting', 'Keep sorting', 'map', [44.8, 66.5, 31.3, 14.6]));
 }
 
 export function coinPanel(wallet) {
@@ -94,11 +93,14 @@ export function coinPanel(wallet) {
       .map(([s, pack, label, box]) => control(f + s, label + ' (demo)', '', box, `data-pack="${pack}"`)).join(''));
 }
 
-export function gatePanel(g, packId) {
-  return panel('gate', 'Ask a grown-up. To continue, a parent or teacher answers.',
-    text([9, 39.5, 82, 22], `<span class="pz-question">${esc(g.question)}</span>`) +
-    `<form class="gate-form pz-gate" data-pack="${packId}"><input class="gate-input" style="${pos(17.2, 67.6, 33.6, 14.4)}" name="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Your answer" required>` +
-    `<button class="pz-ctl gate-check" type="submit" style="${pos(53.9, 67.8, 30, 13.8)}" aria-label="Check answer">${ui('Parent_Gate_and_Coin_Success_Popups__Button_Check')}</button></form>`);
+const GATE_NOTE = {shop: '', ad: 'This only simulates an ad. Nothing plays and nothing is tracked.', link: 'This opens the City of Calgary website in a new tab.'};
+export function gatePanel(g, purpose = 'shop', error = false) {
+  const note = GATE_NOTE[purpose];
+  return panel('gate', 'Ask a grown-up. To continue, a parent or teacher answers: ' + g.question,
+    text([9, 39.5, 82, 22], `<span class="pz-question">${esc(g.question)}</span>${error ? '<span class="pz-gate-error" role="alert">Not quite! Here’s a new question for a grown-up.</span>' : ''}`) +
+    `<form class="gate-form pz-gate"><input class="gate-input" style="${pos(17.2, 67.6, 33.6, 14.4)}" name="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Answer" required>` +
+    `<button class="pz-ctl gate-check" type="submit" style="${pos(53.9, 67.8, 30, 13.8)}" aria-label="Check answer">${ui('Parent_Gate_and_Coin_Success_Popups__Button_Check')}</button></form>` +
+    (note ? `<div class="pz-gate-note" style="${pos(12, 85.5, 76, 7)}">${note}</div>` : ''));
 }
 
 export function coinsAddedPanel(coins) {
@@ -108,7 +110,7 @@ export function coinsAddedPanel(coins) {
 }
 
 export function teachersPanel() {
-  return panel('teachers', 'For Teachers',
+  return panel('teachers', 'For Teachers. Help learners practise Calgary waste sorting with 16 illustrated items across three levels. Play together, read each clue, and discuss Rocco’s explanation. Each mistake shows a funny consequence and the correct rule. Three mistakes end the level attempt; restarting is free. Each explanation links to its City of Calgary source.',
     `<button class="pz-ctl pz-purple-btn" style="${pos(16.55, 76.3, 31, 11.4)}" data-action="classroom"><span>▶ Class Demo</span></button>` +
     control('For_Teachers_Popup__Button_Resume_Green', 'Resume', 'close', [54.25, 76.3, 31, 11.4]));
 }
@@ -125,7 +127,7 @@ export function settingsPanel(music, sound) {
   return panel('settings', 'Settings',
     row(34, '♫', 'Music', 'music', music) + row(52.5, '🔊', 'Sound Effects', 'sound', sound) +
     control(f + 'Button_Reset_to_Default', 'Reset to default', 'settings-default', [6.5, 72, 42, 16]) +
-    control(f + 'Button_Save_Changes', 'Save changes', 'close', [51.5, 72, 42, 16]));
+    `<button class="soft-btn settings-done" data-action="close" style="position:absolute;${pos(51.5,72,42,16)}">Done ✓</button>`);
 }
 
 /* ------------------------------------------------------------ How to play (full screen) */
@@ -139,21 +141,29 @@ export function howtoScreen() {
 export const achievements = [{id: 'rookie', name: 'Recycling Rookie', file: 'Recycling_Rookie', goal: 10}, {id: 'compost', name: 'Compost Champ', file: 'Compost_Champ', goal: 5}];
 const starsFor = (p, i) => p.completed.includes(i) ? stageStars(p.best[i], stages[i].ids.length) : 0;
 
+const GOALS = [
+  ['Identify recyclables', p => p.records.flat().some(a => a.correct && a.chosen === 'blue')],
+  ['Sort waste into the right bins', p => p.completed.includes(0)],
+  ['Understand what can be composted', p => p.records.flat().filter(a => a.correct && a.chosen === 'green').length >= 2],
+  ['Keep your community clean', p => p.completed.includes(2)],
+];
 export function progressPanel(p) {
   const f = 'Progress_Dashboard_Layered__';
   const total = stages.reduce((n, _, i) => n + starsFor(p, i), 0), done = p.completed.length;
   const summary = ['Summary_Level_1_Rookie_Collector', 'Summary_Level_1_Rookie_Collector', 'Summary_Level_2_Trash_Panda_Trainee', 'Summary_Level_3_Clean_Town_Champion'][done];
   const rows = stages.map((s, i) => {
-    const open = unlocked(p, i), n = starsFor(p, i), top = 48.6 + i * 12.2;
-    const file = open ? `Level_${i + 1}_${Math.min(n, 2)}_Stars_Checked` : `Level_${i + 1}_Locked`;
-    const third = n === 3 ? `<img class="pz-third-star" src="${UI}Level_Map_v2_Assets__Star_Earned_Gold.webp" alt="">` : '';
-    return `<button class="pz-ctl pz-level-row" style="${pos(3.2, top, 30, 9.2)}" ${open ? `data-level="${i}"` : 'disabled'} aria-label="Level ${i + 1}: ${s.name}${open ? `, ${n} of 3 stars` : ', locked'}">${ui(f + file)}${third}</button>`;
+    const open = unlocked(p, i), complete = p.completed.includes(i), n = starsFor(p, i), top = 48.6 + i * 12.2;
+    const file = !open ? `Level_${i + 1}_Locked` : complete ? `Level_${i + 1}_${Math.min(n, 2)}_Stars_Checked` : `Level_${i + 1}_Open`;
+    const third = complete && n === 3 ? `<img class="pz-third-star" src="${UI}Level_Map_v2_Assets__Star_Earned_Gold.webp" alt="">` : '';
+    return `<button class="pz-ctl pz-level-row" style="${pos(3.2, top, 30, 9.2)}" ${open ? `data-level="${i}"` : 'disabled'} aria-label="Level ${i + 1}: ${s.name}${!open ? ', locked' : complete ? `, cleared, ${n} of 3 stars` : ', not cleared yet'}">${ui(f + file)}${third}</button>`;
   }).join('');
-  const ach = achievements.map((a, i) => `<div class="pz-img" style="${pos(35.6, 48 + i * 12.2, 30, 10)}">${ui(f + `Achievement_${a.file}_${p.achievements.includes(a.id) ? 'Checked' : 'Locked'}`, a.name)}</div>`).join('');
+  const ach = achievements.map((a, i) => `<div class="pz-img" style="${pos(35.6, 48 + i * 12.2, 30)}">${ui(f + `Achievement_${a.file}_${p.achievements.includes(a.id) ? 'Checked' : 'Locked'}`, a.name + (p.achievements.includes(a.id) ? ', earned' : `: ${Math.min(p.stats[a.id], a.goal)} of ${a.goal}`))}</div>`).join('')
+    + `<div class="pz-soon" style="${pos(35.8, 72.6, 29.4, 9)}">More achievements coming soon!</div>`;
+  const goals = GOALS.map(([name, test], i) => { const ok = test(p); return `<span class="pz-check ${ok ? 'on' : ''}" style="${pos(68.55, 48.15 + i * 5.1, 3.2)}" role="img" aria-label="${name}: ${ok ? 'done' : 'not yet'}">${ok ? '✓' : ''}</span>`; }).join('');
   return panel('progress', 'My Progress',
     text([33.6, 21.4, 11, 6], `${total} / 9`, 'pz-stat') + text([55.6, 21.4, 11, 6], `${p.achievements.length} / 2`, 'pz-stat') +
-    `<div class="pz-img" style="${pos(68.4, 17.6, 22.6)}">${ui(f + summary, `Level ${Math.max(1, done)} summary`)}</div>` +
-    rows + ach +
+    (done ? `<div class="pz-img" style="${pos(68.4, 17.6, 22.6)}">${ui(f + summary, `Level ${done} summary`)}</div>` : '') +
+    rows + ach + goals +
     control(f + 'Button_View_Full_Map', 'View full map', 'map', [5.4, 84, 25, 9]) +
     control(f + 'Button_View_All_Achievements', 'View all achievements', 'achievements', [36.4, 84.5, 28.4, 8.2]));
 }
@@ -161,21 +171,23 @@ export function progressPanel(p) {
 export function achievementPanel(p) {
   const f = 'Achievement_Gallery_Layered__';
   return panel('achieve', `All achievements: ${p.achievements.length} of 2 unlocked`,
-    achievements.map((a, i) => `<div class="pz-img" style="${pos(4.3 + i * 31.7, 33.3, 29.6)}">${ui(f + a.file + '_' + (p.achievements.includes(a.id) ? 'Completed' : 'Locked'), a.name + (p.achievements.includes(a.id) ? ' completed' : `: ${Math.min(p.stats[a.id], a.goal)} of ${a.goal}`))}</div>`).join(''));
+    achievements.map((a, i) => { const got = p.achievements.includes(a.id), n = Math.min(p.stats[a.id], a.goal);
+      return `<div class="pz-img" style="${pos(4.3 + i * 31.7, 47.8, 29.6)}">${ui(f + a.file + '_' + (got ? 'Completed' : 'Locked'), a.name + (got ? ' completed' : `: ${n} of ${a.goal}`))}${got ? '' : `<span class="pz-count">${n} of ${a.goal} so far</span>`}</div>`; }).join('') +
+    `<div class="pz-soon" style="${pos(65.6, 48.6, 30.2, 23.4)}">More achievements<br>coming soon!</div>`);
 }
 
-/* ------------------------------------------------------------ Classroom demo (presentation only) */
-const board = [['SunnyFox', '🦊', '2:14'], ['BravePenguin', '🐧', '2:37'], ['CleverBunny', '🐰', '2:49'], ['KindBear', '🐻', '3:11'], ['SteadyKoala', '🐨', '3:26']];
+/* ------------------------------------------------------------ Classroom demo (presentation only, ranked by points) */
+const board = [['SunnyFox', '🦊', 1600], ['BravePenguin', '🐧', 1500], ['CleverBunny', '🐰', 1400], ['KindBear', '🐻', 1300], ['SteadyKoala', '🐨', 1200]];
 export function classPanel(step = 0) {
   const steps = [
-    `<div class="pz-class-card"><small>Step 1 · Teacher</small><h3>Share your class code</h3><div class="pz-code" aria-label="Class code R O C C O 1 0 1">ROCCO-101</div><p>Put it on the board. Students open Trash Panda Academy on their own device and tap <b>Join Class</b>.</p></div>`,
-    `<div class="pz-class-card"><small>Step 2 · Each student</small><h3>Enter the code</h3><div class="pz-phone"><span class="pz-input">ROCCO-101</span><span class="pz-join">Join ▸</span></div><p>Everyone gets a fun codename, like <b>🦊 SunnyFox</b>, so no real names are shared. Then the class plays all three levels.</p></div>`,
+    `<div class="pz-class-card"><small>Step 1 · Teacher</small><h3>Share your class code</h3><div class="pz-code" aria-label="Class code R O C C O 1 0 1">ROCCO-101</div><p>Put it on the board. Students open Trash Panda Academy on their own device and type the code in.</p></div>`,
+    `<div class="pz-class-card"><small>Step 2 · Each student</small><h3>Enter the code</h3><div class="pz-phone"><span class="pz-input">ROCCO-101</span><button class="pz-join" data-class-step="2">Join ▸</button></div><p>Everyone gets a fun codename, like <b>🦊 SunnyFox</b>, so no real names are shared. The class plays all three levels, then the teacher sees the rankings.</p></div>`,
     '',
   ];
   const nav = `<div class="pz-steps" style="${pos(40, 89.2, 46, 7)}">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}` +
     (step < 2 ? `<button class="pz-step-next" data-class-step="${step + 1}">${step ? 'See leaderboard' : 'Next'} ▸</button>` : `<button class="pz-step-next" data-class-step="0">↺ Replay demo</button>`) + `</div>`;
-  return panel('class', step < 2 ? 'Classroom demo: ' + ['share your class code', 'students enter the code'][step] : 'Teacher leaderboard: class rankings by level completion. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]}`).join('; '),
-    (step < 2 ? `<div class="pz-class-cover" style="${pos(30.4, 18.6, 66, 69.4)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(7, 90.6, 17, 3.6)}">Demo only · not live</span>` + nav);
+  return panel('class', step < 2 ? 'Classroom demo: ' + ['share your class code', 'students enter the code'][step] : 'Teacher leaderboard: class rankings by points. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]} points`).join('; '),
+    (step === 2 ? board.map((b, i) => `<span class="pz-lb-pts" style="${pos(80.6, [41.3, 50.8, 60.5, 70.2, 79.8][i], 9.4, 3.2)}">${b[2]} pts</span>`).join('') : '') + (step < 2 ? `<div class="pz-class-cover" style="${pos(30.4, 18.6, 66, 69.4)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(7, 90.6, 17, 3.6)}">Demo only · not live</span>` + nav);
 }
 
 /* ------------------------------------------------------------ Achievement toast */

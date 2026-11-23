@@ -1,3 +1,4 @@
+import {kid,listenButton} from './flow.js';
 import {retryPanel, ui} from './overhaul.js';
 import {picture,artButton,iconButton,A} from './ui.js';
 import {stages,unlocked,heartsLeft,stageStars} from '../game/campaign.js';
@@ -8,7 +9,7 @@ import {consequenceFor} from '../data/consequences.js';
 const MAP_NODES = [[10, 39.5], [19.25, 39.5], [28.25, 39.4]];
 const COMING = [[65.3, 45.5, 'Level 4'], [75, 43.8, 'Level 5'], [88.1, 31, 'Level 6'], [93.1, 54, 'Level 7'], [83, 69, 'Level 8'], [66, 79.3, 'Level 9'], [47.9, 81.8, 'Level 10']];
 export const heartsPill = (n = 3, cls = '') => `<div class="tpa-hearts ${cls}" role="img" aria-label="${n} of 3 hearts">${[0, 1, 2].map(i => ui(i < n ? 'HUD__Icon_Heart_Active_Red' : 'HUD__Icon_Heart_Lost_Grey')).join('')}</div>`;
-export const coinCounter = (coins, cls = '') => `<button class="tpa-coins ${cls}" data-digits="${String(coins).length}" data-action="coins" aria-label="${coins} coins. Open the coin shop.">${ui('HUD__Counter_Coin_Blank')}<b>${coins}</b></button>`;
+export const coinCounter = (coins, cls = '') => `<div class="tpa-coins ${cls}" data-digits="${String(coins).length}" role="img" aria-label="${coins} coins">${ui('HUD__Counter_Coin_Blank')}<b>${coins}</b></div>`;
 export function mapView(progress, wallet = {coins: 0}) {
   const done = progress.completed.includes(2), L = 'Level_Map_v2_Assets__';
   const nodes = stages.map((s, i) => {
@@ -30,13 +31,13 @@ export function mapView(progress, wallet = {coins: 0}) {
   <button class="tpa-map-btn prog-btn" data-action="progress" aria-label="My progress">${ui(L + 'Button_Progress_Blue')}</button>
 </section>`;
 }
-export function consequenceView(s){const q=s.items[s.index],c=consequenceFor(q,s.lastAttempt.chosen),hearts=heartsLeft(s);return `<section class="screen consequence-screen" aria-label="Sorting consequence"><div class="consequence-picture" style="background-image:url('${A}new/${c.file}')"><img class="consequence-item" src="${q.asset}" alt="${q.title}" style="left:${c.x}%;top:${c.y}%;height:${c.width}%"></div><div class="consequence-dialog">${picture('new/'+c.manager,'The manager reacts','manager-reaction')}<div id="feedback" tabindex="-1"><h1>Hold up, Rocco!</h1><p class="manager-joke">${c.joke}</p><p class="sorting-rule"><b>${q.title}:</b> ${q.explanation}</p><small>${hearts} of 3 hearts left · ${hearts?'Let’s learn and keep going.':'Time for a fresh attempt.'}</small></div>${artButton('new/Button_Continue.png',hearts?'Continue':'See level result','next','consequence-next')}</div></section>`;}
-export function gameOver(){return `<section class="screen gameover-new">${retryPanel()}</section>`;}
-const endingBeats=[
- ['Ending_01_Town_Awards_Celebration.png','A town-sized thank you!','“For helping our town sort smarter, Rocco—and the expert helping him—have earned our thanks!” says the mayor.'],
- ['Ending_02_Rocco_Travels_Home.png','Clocking out','“A whole town cleaned up. I deserve a nice, relaxing night at home.”'],
- ['Ending_03_Tidy_Kitchen_Closed.png','Home sweet home','“See? Perfectly tidy. As long as nobody opens the cupboards…”'],
- ['Ending_04_Messy_Kitchen_Reveal.png','Oh. Right.','Rocco’s next adventure is coming soon. Even heroes have a little more sorting to do!'],
+export function consequenceView(s){const q=s.items[s.index],c=consequenceFor(q,s.lastAttempt.chosen),hearts=heartsLeft(s);return `<section class="screen consequence-screen" aria-label="Sorting consequence"><div class="consequence-picture" style="background-image:url('${A}new/${c.file}')"><img class="consequence-item" src="${q.asset}" alt="${q.title}" style="left:${c.x}%;top:${c.y}%;height:${c.width}%"></div><div class="consequence-dialog">${picture('new/'+c.manager,'The manager reacts','manager-reaction')}<div id="feedback" tabindex="-1"><h1>Hold up, Rocco!</h1><p class="manager-joke">${q.bin==='green'?'The worms missed their lunch!':q.bin==='blue'?'This can become something new!':q.bin==='dropoff'?'Batteries need a special trip!':'Oops! This belongs in the rubbish!'}</p><p class="sorting-rule">${kid(q)[2]}${listenButton()}</p><small>Let’s try the right bin!</small><button class="source-link" data-action="adult-detail">For grown-ups · Why?</button></div>${artButton('new/Button_Try_Again.png','Try again','retry','consequence-next')}</div></section>`;}
+export function gameOver(s){return `<section class="screen gameover-new">${retryPanel(!s?.adUsed)}</section>`;}
+export const endingBeats=[
+ ['Ending_01_Town_Awards_Celebration.png','A town-sized thank you!','You helped Rocco clean our town. Thank you!'],
+ ['Ending_02_Rocco_Travels_Home.png','Clocking out','Town cleaned! Time to head home.'],
+ ['Ending_03_Tidy_Kitchen_Closed.png','Home sweet home','My kitchen is tidy… right?'],
+ ['Ending_04_Messy_Kitchen_Reveal.png','Oh. Right.','Oops! More adventures are coming soon.'],
 ];
-export function endingView(step){const [file,title,text]=endingBeats[step];return `<section class="screen ending-screen" aria-label="Ending story"><img class="ending-art" src="${A}new/${file}" alt="${title}"><div class="ending-card"><h1 tabindex="-1">${title}</h1><p>${text}</p>${artButton('new/'+(step===3?'Button_Continue.png':'Button_Next.png'),step===3?'See campaign results':'Next','ending-next')}</div></section>`;}
+export function endingView(step){const [file,title,text]=endingBeats[step];return `<section class="screen ending-screen" aria-label="Ending story"><img class="ending-art" src="${A}new/${file}" alt="${title}"><div class="ending-card"><h1 tabindex="-1">${title}</h1><p>${text}</p>${listenButton()}${artButton('new/'+(step===3?'Button_Go_to_Map_Green.png':'Button_Next.png'),step===3?'Back to the map':'Next','ending-next')}</div></section>`;}
 export function badgesView(progress){return `<fieldset class="badge-wardrobe"><legend>Earned badges</legend><div class="badge-grid"><button class="accessory-card" data-badge="none" aria-label="Remove badge"><span>No badge</span></button>${stages.map((s,i)=>`<button class="accessory-card ${progress.badge===i?'equipped':''}" data-badge="${i}" ${progress.completed.includes(i)?'':'disabled'} aria-label="${s.name} badge${progress.completed.includes(i)?'':', locked'}">${picture('new/'+s.badge+'.png')}<span>${s.name}</span><small>${progress.completed.includes(i)?progress.badge===i?'✓ Wearing':'Wear badge':'Finish level '+(i+1)}</small></button>`).join('')}</div></fieldset>`;}

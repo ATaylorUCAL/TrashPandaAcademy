@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { questions } from '../src/data/questions.js';
 import { createGame, answer, advance, retry, shuffle, rank } from '../src/game/engine.js';
+import {kid} from '../src/components/flow.js';
 import { welcome, play, results } from '../src/components/views.js';
 test('16 unique, sourced illustrated questions with existing assets',async()=>{
  assert.equal(questions.length,16); assert.equal(new Set(questions.map(q=>q.id)).size,16);
@@ -38,9 +39,9 @@ test('shuffle keeps input unchanged and preserves all items',()=>{
 test('rank boundaries and empty-question guard',()=>{
  assert.equal(rank(12,12),'Master Trash Panda');assert.equal(rank(9,12),'Neighbourhood Hero');assert.equal(rank(6,12),'Sorting Scout');assert.equal(rank(0,12),'Curious Cub');assert.throws(()=>createGame([]));
 });
-test('every question and feedback renders with source and result review',()=>{
+test('every question renders short feedback and retains adult explanation access',()=>{
  assert.match(welcome(0),/aria-label="Play!"/);
- for(const q of questions){let s=createGame([q]);assert.ok(play(s,false).includes(q.title));s=answer(s,q.bin);assert.ok(play(s,false).includes(q.explanation));assert.ok(results(advance(s),false,100).includes('Review my answers')); }
+ for(const q of questions){let s=createGame([q]);assert.ok(play(s,false).includes(q.title));s=answer(s,q.bin);assert.ok(play(s,false).includes(kid(q)[2]));assert.ok(results(advance(s),false,100).includes('Review my answers')); }
 });
 
 test('retry keeps the item, blocks skipping and never awards correction points',()=>{
@@ -49,7 +50,7 @@ test('retry keeps the item, blocks skipping and never awards correction points',
  s=answer(s,'black');assert.equal(advance(s),s);
  for(let n=0;n<3;n++){s=answer(retry(s),'black');assert.equal(s.answers.length,1);assert.equal(s.score,0);assert.equal(advance(s),s);}
  s=answer(retry(s),bin);assert.equal(s.lastAttempt.correct,true);assert.equal(s.lastAttempt.earned,0);assert.equal(s.answers[0].correct,false);assert.equal(s.answers.length,1);assert.equal(retry(s),s);
- assert.match(play(s,false),/Nice!/);s=advance(s);assert.equal(s.phase,'results');assert.equal(s.score,0);
+ assert.match(play(s,false),/Got it on the retry!/);s=advance(s);assert.equal(s.phase,'results');assert.equal(s.score,0);
 });
 test('wrong feedback offers retry rather than next',()=>{
  const s=answer(createGame([questions[0]]),'black');
