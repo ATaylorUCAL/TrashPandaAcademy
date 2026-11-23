@@ -12,7 +12,7 @@ test('Academy exposes one playable pack and honest future previews',()=>{
  const menu=academyMenu();
  for(const id of ['clean','kitchen','street'])assert.match(menu,new RegExp(`data-learning-pack="${id}"`));
  for(const id of ['kitchen','street']){assert.match(packPopup(id),/data-notify=/);assert.match(packPopup(id),/data-action="close"/);assert.match(packPopup(id,true),/nothing is sent/);}
- assert.match(teacherPanel(),/do not connect devices/);assert.match(adultPanel(),/no coin purchases or ads/);
+ assert.match(teacherPanel(),/do not connect devices/);assert.match(teacherPanel(),/data-action="classroom"/);assert.match(adultPanel(),/no coin purchases or ads/);
 });
 test('new flow artwork resolves and map locks only the two unreached stages',async()=>{
  const hud={logo:'',hearts:'',coins:'',back:'',help:'',progress:''};
