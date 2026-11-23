@@ -1033,10 +1033,10 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 .tutorial-mode .item-station { z-index: 6; }
 
 /* Home: bigger Rocco + Play (Anaya, Nov 23) */
-.home-screen .home-logo { top: 1%; height: 25%; left: 22%; width: 56%; }
-.home-screen .home-opener { left: 20%; top: 19%; width: 60%; height: 60%; }
-.home-screen .home-actions { left: 27%; width: 46%; top: 75%; }
-.home-screen .home-play { height: 13.5cqw; }
+.home-screen .home-logo { top: 1.5%; height: 27%; left: 21%; width: 58%; }
+.home-screen .home-opener { left: 25%; top: 25%; width: 50%; height: 51%; }
+.home-screen .home-actions { left: 29%; width: 42%; top: 74%; }
+.home-screen .home-play { height: 12cqw; }
 .home-screen .home-play:hover { transform: scale(1.05); }
 .game-screen .guided-target { outline: none !important; animation: ac-glow 1.1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .game-screen .guided-target { animation: none; filter: drop-shadow(0 0 1.4cqw #ffdc39); } }
