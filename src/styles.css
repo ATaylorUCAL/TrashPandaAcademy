@@ -21,7 +21,7 @@ body {
 h1, h2, h3, .display { font-family: var(--display); font-weight: 800; letter-spacing: .01em; }
 button { font: inherit; cursor: pointer; border: 0; }
 a { color: var(--lav-dark); }
-button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--lav); }
+:root:not(.pointer-input) button:focus-visible, :root:not(.pointer-input) a:focus-visible, :root:not(.pointer-input) [tabindex]:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--lav); }
 img { user-select: none; -webkit-user-drag: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 .skip { position: fixed; left: 20px; top: -80px; background: #fff; padding: 12px; z-index: 100; }
@@ -1042,3 +1042,7 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 @media (prefers-reduced-motion: reduce) { .game-screen .guided-target { animation: none; filter: drop-shadow(0 0 1.4cqw #ffdc39); } }
 .ac-teachers .pz-ctl { border-radius: 4cqw; }
 .ac-teachers .pz-ctl:hover { background: rgba(255,255,255,.14); }
+
+/* No focus boxes for taps/clicks (Safari draws them when a popup auto-focuses its first button). Keyboard users still get them. */
+.pointer-input :focus, .pointer-input :focus-visible { outline: none !important; }
+.pointer-input .pz-ctl:focus-visible, .pointer-input .ac-btn:focus-visible { background: none; }

@@ -27,8 +27,8 @@ export function welcome(best, outfit) {
   <h1 class="sr-only">Trash Panda Academy</h1>
   <nav class="home-grownups" aria-label="For grown-ups">${homeAsset('for-teachers-v1.png', 'For Teachers', 'teachers')}${homeAsset('for-parents-v1.png', 'For Parents', 'parents')}</nav>
   <div class="home-tools">${iconButton('settings.png', 'Settings', 'settings')}${homeAsset('closet-blue-icon-v1.png', 'Rocco’s Closet', 'closet', 'home-circle')}</div>
-  ${picture('logo.png', 'Trash Panda Academy', 'home-logo')}
-  <img class="home-opener" src="public/assets/button-options/rocco-opener-v1.png" alt="Rocco smiling and welcoming you" draggable="false">
+  <img class="home-logo" src="public/assets/brand/logo-book.webp" alt="Trash Panda Academy" draggable="false">
+  <img class="home-opener" src="public/assets/brand/rocco-home-pink.webp" alt="Rocco in his pink book cap, waving hello" draggable="false">
   <div class="home-actions">${homeAsset('play-reference-v2.png', 'Play!', 'start', 'home-play')}</div>
   <span class="edition-tag">Calgary edition</span>
 </section>`;

@@ -29,6 +29,10 @@ const saveProgress = () => store.set(progressKey, JSON.stringify(progress));
 const saveWallet = () => store.set(walletKey, JSON.stringify(wallet));
 const saveOutfit = () => store.set(outfitKey, JSON.stringify(outfit));
 const focus = s => document.querySelector(s)?.focus({preventScroll: true});
+// Focus rings only for keyboard users: a tap or click hides them, Tab/arrows bring them back.
+const root = document.documentElement; root.classList.add('pointer-input');
+addEventListener('pointerdown', () => root.classList.add('pointer-input'), true);
+addEventListener('keydown', e => { if (['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '].includes(e.key) && !e.metaKey && !e.ctrlKey) root.classList.remove('pointer-input'); }, true);
 const announce = text => { document.querySelector('#announcement').textContent = text; };
 const dressed = () => ({...outfit, badge: progress.badge});
 
@@ -55,7 +59,7 @@ function renderScreen() {
 function mapHud() {
   const L = 'Level_Map_v2_Assets__';
   return {
-    logo: ui('HUD__Trash_Panda_Academy_Logo_Primary', 'Trash Panda Academy', 'ac-logo'),
+    logo: `<img class="ac-logo" src="public/assets/brand/logo-book.webp" alt="Trash Panda Academy" draggable="false">`,
     hearts: heartsPill(3, 'ac-hearts'), coins: coinCounter(wallet.coins, 'ac-coins'),
     back: `<button class="ac-map-btn back" data-action="start" aria-label="Back to adventures">${ui(L + 'Button_Back_Purple')}</button>`,
     progress: `<button class="ac-map-btn prog" data-action="progress" aria-label="My progress">${ui(L + 'Button_Progress_Blue')}</button>`,
