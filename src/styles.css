@@ -1016,8 +1016,8 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 .ac-help:hover { transform: scale(1.08); }
 
 /* Coming-soon pack popups */
-.ac-pop .ac-notified { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #3fbf4a; color: #fff; border: .5cqw solid #fff; border-radius: 3cqw; box-shadow: 0 .6cqw 0 #23862c; font: 900 2.5cqw/1.1 var(--body); animation: ac-pop-in .35s cubic-bezier(.3,1.6,.5,1); }
-.ac-pop .ac-notified small { font: 800 1.15cqw var(--body); opacity: .9; margin-top: .3cqw; }
+.ac-pop .ac-notified { position: absolute; display: flex; align-items: center; justify-content: center; animation: ac-pop-in .35s cubic-bezier(.3,1.6,.5,1); }
+.ac-pop .ac-notified img { width: 118%; max-width: none; height: auto; flex: none; pointer-events: none; filter: drop-shadow(0 .5cqw .8cqw rgba(60,30,90,.18)); }
 @keyframes ac-pop-in { from { transform: scale(.6); opacity: 0; } }
 
 /* "Let's try together": the real game screen with practice labels */

@@ -68,7 +68,7 @@ const POPS = {
 export function packPopup(id, notified = false) {
   const p = POPS[id] || POPS.kitchen;
   const notify = notified
-    ? `<div class="ac-notified" style="${box(p.notify)}" role="status"><b>✓ You’re on the list!</b><small>Demo only: nothing is sent.</small></div>`
+    ? `<div class="ac-notified" style="${box(p.notify)}" role="status">${img('pop-on-list.webp', 'You’re on the list! Demo only: nothing is sent.')}</div>`
     : `<button class="pz-ctl" style="${box(p.notify)}" data-notify="${id}" aria-label="Notify me when ${p.name} is ready">${img('pop-notify.webp')}</button>`;
   return `<section class="pz-panel ac-pop" style="--ar:${p.ar.toFixed(4)};--f:.66" role="document" aria-label="${p.name}">
   <h2 id="modal-title" class="sr-only">${p.name}. ${p.line}</h2>${img(p.base + '.webp', '', 'pz-base')}
