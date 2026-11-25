@@ -1424,3 +1424,19 @@ dialog.pz-modal[open] .pz-panel.wl-in { animation: wl-in .6s cubic-bezier(.3,1.5
 @media (prefers-reduced-motion: reduce) { .tp-rocco, .tp-step, .tp-play-row span { animation: none; } }
 .tp-adult .tp-info p { font-size: 2.6cqw; line-height: 1.34; margin-bottom: 1.5cqw; } .tp-adult .tp-frame { padding-top: 8%; }
 .tp-actions { display: flex; gap: 2cqw; justify-content: center; margin-top: .6cqw; } .tp-actions .soft-btn { font-size: 2.3cqw; }
+
+/* ===== Nov 25 ===== */
+/* Map: Back and ? shifted right off the corner flowers, with a gap between them */
+.ac-map-btn.back { left: 7.2%; }
+.ac-help { left: 24.4%; }
+/* Story + ending: speaker sits right after the text */
+.story-card p.say, .ending-card p.say { display: flex; align-items: center; gap: 1.4cqw; }
+.story-card p.say > span, .ending-card p.say > span { flex: 0 1 auto; }
+.story-card p.say .art-listen, .ending-card p.say .art-listen { flex: none; margin: 0; }
+/* Story + ending page turns */
+.story-screen.page-out, .ending-screen.page-out { animation: page-out .38s cubic-bezier(.5,0,.8,.4) forwards !important; }
+.story-screen.page-in, .ending-screen.page-in { animation: page-in .5s cubic-bezier(.2,.8,.3,1) both !important; }
+.story-screen.page-in .story-card, .ending-screen.page-in .ending-card { animation: story-card .5s cubic-bezier(.3,1.4,.5,1) .18s both; }
+@keyframes page-out { to { transform: translateX(-18%) rotate(-2deg); opacity: 0; } }
+@keyframes page-in { from { transform: translateX(18%) rotate(2deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page-out, .page-in, .page-in * { animation: none !important; } }

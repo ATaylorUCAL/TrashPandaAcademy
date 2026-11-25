@@ -39,7 +39,7 @@ const announce = text => { document.querySelector('#announcement').textContent =
 const dressed = () => ({...outfit, badge: progress.badge});
 
 function canChoose() { return !matchMedia('(orientation: portrait)').matches && screen === 'game' && state?.phase === 'question' && !modal.open; }
-const clearDrag = attachDrag(main, {canDrag: canChoose, onDrop: choose, announce});
+const clearDrag = attachDrag(main, {canDrag: canChoose, onDrop: bin => choose(bin, true), announce});
 
 function render() { stopReading(); clearDrag(); announce(''); renderScreen(); if (new URLSearchParams(location.search).has('design')) applyLayout(main); }
 function renderScreen() {
@@ -59,6 +59,14 @@ function renderScreen() {
 }
 
 // Hub -> Clean Town: the camera zooms into the Clean Town card, then the next screen settles in.
+// Story/ending page turn: current page slides out left, the next slides in from the right.
+let turning = false;
+function pageTurn(next) {
+  const cur = main.querySelector('.story-screen, .ending-screen');
+  if (!cur || turning || matchMedia('(prefers-reduced-motion: reduce)').matches) { next(); return; }
+  turning = true; cur.classList.add('page-out');
+  setTimeout(() => { turning = false; next(); main.querySelector('.story-screen, .ending-screen')?.classList.add('page-in'); }, 380);
+}
 let zooming = false;
 function zoomIntoClean(next) {
   const hub = main.querySelector('.academy-menu.hub');
@@ -97,7 +105,7 @@ function tone(correct) {
   } catch {}
 }
 
-function choose(bin) {
+function choose(bin, dragged = false) {
   if (!canChoose()) return;
   if (state.tutorial) { // practice: a wrong bin just gets a gentle nudge, no hearts, no coins
     const q = state.items[state.index];
@@ -115,7 +123,7 @@ function choose(bin) {
   const result = recordAchievement(progress, q, state.lastAttempt.correct);
   progress = result.progress; saveProgress();
   result.earned.forEach((id, i) => setTimeout(() => showAchievement(id), 600 + i * 4200));
-  dropInto(bin, state.lastAttempt.correct, () => { render(); main.querySelector('.screen')?.classList.add(state.lastAttempt.correct ? 'fb-arrive' : 'cq-arrive'); focus('#feedback'); });
+  (dragged ? (_b, _c, f) => f() : dropInto)(bin, state.lastAttempt.correct, () => { render(); main.querySelector('.screen')?.classList.add(state.lastAttempt.correct ? 'fb-arrive' : 'cq-arrive'); focus('#feedback'); });
 }
 // The item flies into the chosen bin (the bin bounces, or shakes on a miss), then the next scene comes in.
 let dropping = false;
@@ -245,7 +253,7 @@ function handle(e) {
     case 'achievements': openModal(achievementPanel(progress)); break;
     case 'coming-soon': openModal(comingPanel()); break;
     case 'ceremony': if (modal.open) modal.close(); if (progress.completed.includes(2)) { screen = 'ending'; endingStep = 0; state = null; render(); focus('h1'); } else openModal(awardLockedPanel()); break;
-    case 'ending-next': if (endingStep < 3) { endingStep++; render(); focus('h1'); } else openMap(); break;
+    case 'ending-next': if (endingStep < 3) pageTurn(() => { endingStep++; render(); focus('h1'); }); else openMap(); break;
     case 'level-retry': startLevel(levelInfo?.level ?? 0); break;
     case 'restart-current': if (modal.open) modal.close(); startLevel(state?.level ?? 0); break;
     case 'retry': state = {...retry(state),guided:true}; render(); main.querySelector('.screen')?.classList.add('back-to-game'); focus('#item-title'); break;
@@ -273,7 +281,7 @@ function handle(e) {
     case 'music': music = !music; store.set('tpa-music-v1', music ? '1' : '0'); music ? startMusic() : stopMusic(); settings(); break;
     case 'sound': sound = !sound; store.set('tpa-sound-v1', sound ? '1' : '0'); settings(); if (sound) tone(true); break;
     case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => announce('Fullscreen is unavailable in this browser.')); break;
-    case 'story-next': storyStep = Math.min(storyBeats.length - 1, storyStep + 1); render(); focus('#story-title'); break;
+    case 'story-next': pageTurn(() => { storyStep = Math.min(storyBeats.length - 1, storyStep + 1); render(); focus('#story-title'); }); break;
     case 'story-skip': case 'story-done': storySeen = true; store.set(storyKey, '1'); showTutorial(); break;
     case 'howto': case 'help': if (modal.open) modal.close(); showTutorial(); break;
     case 'story': if (modal.open) modal.close(); storyStep = 0; screen = 'story'; state = null; render(); focus('#story-title'); break;

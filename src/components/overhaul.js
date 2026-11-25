@@ -53,7 +53,7 @@ export function pausePanel() {
   return panel('pause', 'Paused', [
     ['Button_Resume_Pink', 'Resume', 'close'], ['Button_Restart_Level', 'Restart level', 'restart-current'],
     ['Button_Go_to_Map', 'Go to map', 'map'], ['Button_Settings', 'Settings', 'settings'],
-  ].map(([s, label, a], i) => control(f + s, label, a, [45, 31 + i * 13.6, 44, 12.4])).join(''));
+  ].map(([s, label, a], i) => control(f + s, label, a, [47.5, 30.5 + i * 14.6, 41, 11.2])).join(''));
 }
 
 export function exitPanel() {

@@ -48,7 +48,7 @@ export function story(step) {
   <div class="story-dots" aria-hidden="true">${storyBeats.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>
   <div class="story-card">
     <h1 id="story-title" tabindex="-1">${beat.title}</h1>
-    <p>${beat.text}</p>${listenButton()}
+    <p class="say"><span>${beat.text}</span>${listenButton()}</p>
     ${last ? `${artButton('new/Button_Lets_Go.png','Let’s go!','story-done','story-next')}` : `${artButton('new/Button_Next.png', 'Next', 'story-next', 'story-next')}`}
   </div>
 </section>`;
