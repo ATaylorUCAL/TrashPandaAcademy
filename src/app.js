@@ -1,4 +1,4 @@
-import {academyMenu,cleanTownMap,packPopup,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
+import {academyMenu,cleanTownMap,packPopup,waitlistPopup,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
 import {readAloud,stopReading} from './game/narration.js';
 import {ui,pausePanel,exitPanel,comingPanel,insufficientPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,gatePanel,coinsAddedPanel,toast} from './components/overhaul.js';
 import {startMusic,stopMusic} from './game/audio.js';
@@ -51,7 +51,7 @@ function renderScreen() {
     screen === 'closet' ? closet(outfit, wallet, progress) :
     screen === 'story' ? story(storyStep) :
     !state ? academyMenu() :
-    state.campaign && state.phase === 'feedback' && !state.lastAttempt.correct ? consequenceView(state) :
+    state.phase === 'feedback' && !state.lastAttempt.correct && !state.tutorial ? consequenceView(state) : // every miss shows its consequence scene
     state.phase === 'results' ? results(state, practice, best, 0, dressed()) :
     play(state, practice, dressed());
 }
@@ -198,7 +198,7 @@ function handle(e) {
     else openModal(packPopup(d.learningPack));
     return;
   }
-  if (d.notify) { openModal(packPopup(d.notify, true)); announce('You’re on the list. Demo only, nothing is sent.'); return; }
+  if (d.notify) { openModal(waitlistPopup(d.notify)); announce('You’re on the list. Demo only, nothing is sent.'); return; }
   if (d.classStep !== undefined) { openModal(classPanel(Number(d.classStep))); return; }
   if (d.level !== undefined) { if (!button.getAttribute('aria-disabled')) startLevel(Number(d.level)); return; }
   if (d.link) { askGrownUp('link', d.link); return; }

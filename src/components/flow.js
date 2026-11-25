@@ -86,3 +86,12 @@ export function packPopup(id, notified = false) {
   <button class="pz-ctl pz-x" style="${box(p.x)}" data-action="close" aria-label="Close">${img('pop2-x.webp')}</button>
 </section>`;
 }
+
+/* Notify Me -> waitlist confirmation popup. Placeholder art until the Waitlist Confirmation base is saved; the X is its real button. */
+export function waitlistPopup(id) {
+  const p = POPS[id] || POPS.kitchen;
+  return `<section class="pz-panel ac-pop ac-waitlist" style="--ar:3.892;--f:.62" role="document" aria-label="You’re on the list">
+  <h2 id="modal-title" class="sr-only">You’re on the list for ${p.name}! Demo only: nothing is sent.</h2>${img('pop-on-list.webp', '', 'pz-base')}
+  <button class="pz-ctl pz-x" style="${box([91, -18, 8.5, 33])}" data-action="close" aria-label="Close">${img('waitlist-x.webp')}</button>
+</section>`;
+}

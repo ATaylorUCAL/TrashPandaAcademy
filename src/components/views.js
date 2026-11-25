@@ -129,7 +129,7 @@ export function feedback(s, practice, outfit) {
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
   const listen = '<button class="fb-listen" data-action="listen" aria-label="Hear this again"><span aria-hidden="true">🔊</span></button>';
   // Layout (Anaya's Nov 13 reference): "Correct!" on top, Rocco left, big speech bubble right, chips above it, Next below.
-  const layout = (cls, label, tagSrc, tagAlt, chips, text, action, why = true) => `<section class="screen feedback-screen fb2 ${cls}" aria-label="${label}">
+  const layout = (cls, label, tagSrc, tagAlt, chips, text, action, why = true) => `<section class="screen feedback-screen fb3 ${cls}" aria-label="${label}">
   ${cls.includes('correct') && !cls.includes('incorrect') ? confetti() : ''}${picture('new/feedback-glow.png','','feedback-glow')}
   <img class="fb-tag" src="${tagSrc}" alt="${tagAlt}">
   ${correct ? roccoPose(outfit, 'cheer', 'rocco-cheer.png', 'Rocco celebrating', 'fb-rocco') : picture('rocco-oops.png', 'Rocco encouraging you', 'fb-rocco')}
