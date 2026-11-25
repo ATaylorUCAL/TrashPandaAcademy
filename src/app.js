@@ -56,6 +56,14 @@ function renderScreen() {
     play(state, practice, dressed());
 }
 
+// Hub -> Clean Town: the camera zooms into the Clean Town card, then the next screen settles in.
+let zooming = false;
+function zoomIntoClean(next) {
+  const hub = main.querySelector('.academy-menu.hub');
+  if (!hub || zooming || matchMedia('(prefers-reduced-motion: reduce)').matches) { next(); return; }
+  zooming = true; hub.classList.add('hub-zoom');
+  setTimeout(() => { zooming = false; next(); main.querySelector('.screen')?.classList.add('screen-arrive'); }, 620);
+}
 function mapHud() {
   const L = 'Level_Map_v2_Assets__';
   return {
@@ -185,7 +193,11 @@ function handle(e) {
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
   const d = button.dataset;
-  if (d.learningPack) {if(d.learningPack==='clean'){if(!storySeen){storyStep=0;screen='story';state=null;render();focus('#story-title');}else if(store.get('tpa-tutorial-v2')!=='1'){showTutorial();}else openMap();}else openModal(d.learningPack==='online'?comingPanel():packPopup(d.learningPack));return;}
+  if (d.learningPack) {
+    if (d.learningPack === 'clean') zoomIntoClean(() => { if (!storySeen) { storyStep = 0; screen = 'story'; state = null; render(); focus('#story-title'); } else if (store.get('tpa-tutorial-v2') !== '1') showTutorial(); else openMap(); });
+    else openModal(packPopup(d.learningPack));
+    return;
+  }
   if (d.notify) { openModal(packPopup(d.notify, true)); announce('You’re on the list. Demo only, nothing is sent.'); return; }
   if (d.classStep !== undefined) { openModal(classPanel(Number(d.classStep))); return; }
   if (d.level !== undefined) { if (!button.getAttribute('aria-disabled')) startLevel(Number(d.level)); return; }
@@ -205,7 +217,7 @@ function handle(e) {
     case 'tutorial': showTutorial(); break;
     case 'tutorial-done': store.set('tpa-tutorial-v2','1'); state=null; openMap(); break;
     case 'adult-detail':{const q=state?.items[state.index];if(q)openModal(`<h2 id="modal-title">${q.title}</h2><p>${q.explanation}</p><button class="text-button" data-link="${q.id}">City of Calgary source ↗</button>`);break;}
-    case 'start': screen = 'packs'; state = null; render(); focus('h1'); break;
+    case 'start': { const fromMap = screen === 'map'; screen = 'packs'; state = null; render(); if (fromMap) main.querySelector('.hub')?.classList.add('hub-return'); focus('h1'); break; }
     case 'replay': case 'level-next': openMap(); break;
     case 'map': if (modal.open) modal.close(); openMap(); break;
     case 'progress': openModal(progressPanel(progress)); break;

@@ -1033,8 +1033,8 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 .tutorial-mode .item-station { z-index: 6; }
 
 /* Home: bigger Rocco + Play (Anaya, Nov 23) */
-.home-screen .home-logo { top: 4%; height: 27%; left: 21%; width: 58%; }
-.home-screen .home-opener { left: 28.5%; top: 32%; width: 43%; height: 44%; }
+.home-screen .home-logo { top: 5%; height: 27%; left: 21%; width: 58%; }
+.home-screen .home-opener { left: 28.5%; top: 33.5%; width: 43%; height: 44%; }
 .home-screen .home-actions { left: 29%; width: 42%; top: 74%; }
 .home-screen .home-play { height: 12cqw; }
 .home-screen .home-play:hover { transform: scale(1.05); }
@@ -1068,3 +1068,77 @@ main:has(.academy-menu.hub) { width: min(1500px, 100%, calc((100svh - 16px) * 1.
   100% { transform: translateY(0) rotate(0); }
 }
 @media (prefers-reduced-motion: reduce) { .hub-sign, .hub .hub-go { animation: none; } }
+
+/* ===================== Nov 24 polish pass ===================== */
+/* Settings: rows and both buttons share the same left/right edges */
+.pz-p-settings .pz-row-label { font-size: 3.8cqw; }
+
+/* Map: hearts + coins as one tidy pair; bottom buttons lifted off the edge */
+.clean-town-map .ac-hearts { left: auto; right: 17.5%; top: 2.6%; width: auto; height: 6.6%; padding: 0 1.2cqw; gap: .5cqw; }
+.clean-town-map .ac-hearts img { height: 72%; }
+.clean-town-map .ac-coins { left: auto; right: 1.8%; top: 2.6%; width: 14.6%; height: 6.6%; }
+.clean-town-map .ac-coins img { width: 100%; height: 100%; object-fit: contain; }
+.ac-map-btn { bottom: 6.4%; }
+.ac-help { bottom: 7.2%; }
+
+/* Gameplay: Rocco stands behind the counter */
+.game-screen .table { z-index: 4; }
+.game-screen .coach-rocco, .game-screen .coach .dressed-rocco { bottom: -16% !important; }
+.game-screen .item-station { z-index: 6; }
+
+/* Feedback (Correct / Not quite): clean two-column layout */
+.fb2 .fb-tag { position: absolute; left: 26%; top: 3%; width: 48%; height: 17%; object-fit: contain; z-index: 4; }
+.fb2 .fb-rocco { position: absolute; left: 1%; bottom: 0; width: 44%; height: 76%; object-fit: contain; object-position: center bottom; z-index: 3; filter: drop-shadow(0 .8cqw .6cqw #0002); }
+.fb2 .fb-right { position: absolute; left: 46%; right: 3%; top: 21%; bottom: 3%; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; z-index: 4; }
+.fb2 .fb-chips { min-height: 5cqw; display: flex; align-items: center; justify-content: center; }
+.fb2 .fb-chips .reward-chips { position: static; display: flex; gap: 1.2cqw; transform: none; margin: 0; }
+.fb2 .fb-chips .chip { font-size: 2.8cqw; padding: .6cqw 2cqw; }
+.fb2 .fb-bubble { position: relative; width: 100%; box-sizing: border-box; min-height: 34%; display: flex; align-items: center; justify-content: center; padding: 2.6cqw 6.4cqw 2.6cqw 3.4cqw; background: #fffdf8; border: .45cqw solid #ead9c2; border-radius: 4cqw; box-shadow: 0 .7cqw 0 #0000001a; }
+.fb2 .fb-bubble::before { content: ''; position: absolute; left: -2.6cqw; top: 46%; border: 1.6cqw solid transparent; border-right: 2.6cqw solid #ead9c2; border-left: 0; }
+.fb2 .fb-bubble::after { content: ''; position: absolute; left: -1.85cqw; top: calc(46% + .4cqw); border: 1.2cqw solid transparent; border-right: 2cqw solid #fffdf8; border-left: 0; }
+.fb2 .fb-bubble p { margin: 0; font: 900 3.4cqw/1.22 var(--display); color: #1f1e3c; text-align: center; text-wrap: balance; }
+.fb-listen { position: absolute; right: 1.4cqw; top: 1.4cqw; width: 4.6cqw; height: 4.6cqw; min-height: 36px; min-width: 36px; border-radius: 50%; border: .3cqw solid #fff; background: #ffe680; box-shadow: 0 .35cqw 0 #d9a92a; font-size: 2.2cqw; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.fb-listen:hover { transform: scale(1.08); }
+.fb2 .fb-next { width: 62%; margin-top: auto; }
+.fb2 .fb-next .art-button { width: 100%; }
+.fb2 .fb-next .art-button img { width: 100%; height: auto; }
+.fb-why { background: none; border: 0; color: #3e2d6e; font: 800 1.45cqw var(--body); text-decoration: underline; cursor: pointer; opacity: .85; padding: .3cqw; }
+.fb2 .stamp { position: absolute; right: 0; top: -4cqw; }
+
+/* Wrong answer (consequence) panel: bigger, clearer */
+.consequence-screen .consequence-picture { height: 68%; }
+.consequence-dialog.cq2 { grid-template-columns: 15% 1fr 24%; gap: 2cqw; padding: 1.4cqw 2.6cqw; align-items: center; }
+.cq2 .manager-reaction { width: 100%; height: 100%; max-height: 28cqw; object-fit: contain; }
+.cq2 .cq-text { display: flex; flex-direction: column; gap: .7cqw; }
+.cq2 .cq-text h1 { font: 900 3.2cqw/1.05 var(--display); color: #6946a4; margin: 0; }
+.cq2 .cq-text .manager-joke { font: 900 2.6cqw/1.15 var(--display) !important; color: #1f1e3c; margin: 0; }
+.cq2 .cq-text .sorting-rule { position: relative; font: 800 2.4cqw/1.25 var(--body) !important; color: #2d2a4a; margin: 0; padding-right: 6cqw; }
+.cq2 .cq-listen { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.cq2 .cq-listen:hover { transform: translateY(-50%) scale(1.08); }
+.cq2 .fb-why { align-self: flex-start; padding-left: 0; }
+.cq2 .consequence-next { width: 100%; height: auto; }
+.cq2 .consequence-next img { width: 100%; height: auto; }
+
+/* Hub -> Clean Town zoom, then the next screen settles in */
+.hub.hub-zoom { animation: hub-zoom .62s cubic-bezier(.55,0,.75,.2) forwards; transform-origin: 24% 42%; }
+.hub.hub-zoom::after { content: ''; position: absolute; inset: 0; background: #fff; animation: hub-flash .62s ease-in forwards; z-index: 20; pointer-events: none; }
+@keyframes hub-zoom { to { transform: scale(2.6); } }
+@keyframes hub-flash { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
+.screen-arrive { animation: screen-arrive .55s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes screen-arrive { from { opacity: 0; transform: scale(1.12); filter: brightness(1.6); } }
+.hub.hub-return { animation: screen-arrive .5s cubic-bezier(.2,.8,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .hub.hub-zoom, .hub.hub-zoom::after, .screen-arrive, .hub.hub-return { animation: none; } }
+.fb2 .fb-chips .reward-chips { animation: fb-chip-pop .45s .2s cubic-bezier(.2,.9,.3,1.4) both; }
+@keyframes fb-chip-pop { from { transform: scale(.4); opacity: 0; } }
+.fb2 .fb-tag { left: 24%; width: 52%; height: 19%; top: 2.5%; }
+.fb2 .fb-rocco { width: 46%; height: 80%; }
+.fb2 .fb-bubble { min-height: 38%; }
+.fb2 .fb-bubble p { font-size: 3.9cqw; }
+.hub.hub-zoom { animation-timing-function: cubic-bezier(.45,0,.6,.6); }
+.fb2 .fb-next { margin-top: 1.2cqw; width: 58%; }
+.fb2 .fb-why { margin-top: auto; }
+.consequence-dialog.cq2 { grid-template-columns: 18% 1fr 24%; padding-left: 1.4cqw; }
+.cq2 .manager-reaction { max-height: none; height: 26cqw; }
+.cq2 .cq-text .sorting-rule { padding-right: 0; display: flex; align-items: center; gap: 1.2cqw; flex-wrap: wrap; }
+.cq2 .cq-listen { position: relative; right: auto; top: auto; transform: none; flex: none; }
+.cq2 .cq-listen:hover { transform: scale(1.08); }

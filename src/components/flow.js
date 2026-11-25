@@ -70,18 +70,19 @@ export function cleanTownMap(progress, wallet, hud) {
 }
 
 /* Coming-soon pack popups (Kitchen Safety, Street Smart). Notify Me is a demo: nothing is sent. */
-const POPS = {
-  kitchen: {base: 'pop-kitchen', ar: 1333 / 992, x: [84.5, 14.5, 12.5, 16.5], notify: [31.5, 76.8, 46.1, 16.1], name: 'Kitchen Safety', line: 'A fun, hands-on adventure to learn kitchen safety, avoid hazards, and cook with confidence! Coming soon, 4 dollars 99.'},
-  street: {base: 'pop-street', ar: 1338 / 1000, x: [84.5, 16.1, 11.7, 15.4], notify: [28.9, 76.7, 43.9, 15.4], name: 'Street Smart', line: 'Explore the town, make safe choices, and learn how to stay street smart! Coming soon, 4 dollars 99.'},
+const POPS = { // Nov 24 popup art (cut out of its background); buttons are separate layers
+  kitchen: {ar: 1.4177, x: [86.5, 21, 9, 13.7], notify: [35, 81, 30, 12.4], name: 'Kitchen Safety', line: 'Learn safe kitchen habits and cook with confidence! Coming soon.'},
+  online: {ar: 1.4363, x: [87.5, 10, 9, 13.9], notify: [30, 78, 40, 14.7], name: 'Online Safety', line: 'Make smart choices online and learn how to stay safe on the internet! Coming soon.'},
+  street: {ar: 1.3964, x: [89.5, 2.5, 9, 13.4], notify: [31, 79, 38, 14.9], name: 'Street Safety', line: 'Practice road safety and learn how to stay safe around traffic! Coming soon.'},
 };
 export function packPopup(id, notified = false) {
-  const p = POPS[id] || POPS.kitchen;
+  const p = POPS[id] || POPS.kitchen, k = POPS[id] ? id : 'kitchen';
   const notify = notified
     ? `<div class="ac-notified" style="${box(p.notify)}" role="status">${img('pop-on-list.webp', 'You’re on the list! Demo only: nothing is sent.')}</div>`
-    : `<button class="pz-ctl" style="${box(p.notify)}" data-notify="${id}" aria-label="Notify me when ${p.name} is ready">${img('pop-notify.webp')}</button>`;
-  return `<section class="pz-panel ac-pop" style="--ar:${p.ar.toFixed(4)};--f:.66" role="document" aria-label="${p.name}">
-  <h2 id="modal-title" class="sr-only">${p.name}. ${p.line}</h2>${img(p.base + '.webp', '', 'pz-base')}
+    : `<button class="pz-ctl" style="${box(p.notify)}" data-notify="${k}" aria-label="Notify me when ${p.name} is ready">${img(`pop2-notify-${k}.webp`)}</button>`;
+  return `<section class="pz-panel ac-pop" style="--ar:${p.ar};--f:.7" role="document" aria-label="${p.name}">
+  <h2 id="modal-title" class="sr-only">${p.name}. ${p.line}</h2>${img(`pop2-${k}.webp`, '', 'pz-base')}
   ${notify}
-  <button class="pz-ctl pz-x" style="${box(p.x)}" data-action="close" aria-label="Close">${img('pop-x.webp')}</button>
+  <button class="pz-ctl pz-x" style="${box(p.x)}" data-action="close" aria-label="Close">${img('pop2-x.webp')}</button>
 </section>`;
 }

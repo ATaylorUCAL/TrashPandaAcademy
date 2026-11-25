@@ -122,12 +122,12 @@ export function awardLockedPanel() {
 
 export function settingsPanel(music, sound) {
   const f = 'Compact_Settings_UI__v2-separated__';
-  const row = (top, icon, label, action, on) => `<div class="pz-row" style="${pos(6, top, 88, 16.5)}"><span class="pz-row-icon" aria-hidden="true">${icon}</span><span class="pz-row-label">${label}</span>` +
+  const row = (top, icon, label, action, on) => `<div class="pz-row" style="${pos(8, top, 84, 16)}"><span class="pz-row-icon" aria-hidden="true">${icon}</span><span class="pz-row-label">${label}</span>` +
     `<button class="pz-toggle" data-action="${action}" role="switch" aria-checked="${on}" aria-label="${label}">${ui(f + 'Toggle_' + (on ? 'ON' : 'OFF'))}</button></div>`;
   return panel('settings', 'Settings',
-    row(34, '♫', 'Music', 'music', music) + row(52.5, '🔊', 'Sound Effects', 'sound', sound) +
-    control(f + 'Button_Reset_to_Default', 'Reset to default', 'settings-default', [6.5, 72, 42, 16]) +
-    `<button class="soft-btn settings-done" data-action="close" style="position:absolute;${pos(51.5,72,42,16)}">Done ✓</button>`);
+    row(31, '♫', 'Music', 'music', music) + row(50, '🔊', 'Sound Effects', 'sound', sound) +
+    control(f + 'Button_Reset_to_Default', 'Reset to default', 'settings-default', [8, 71, 40, 18.1]) +
+    control(f + 'Button_Save_Changes', 'Done', 'close', [52, 71, 40, 19.3]));
 }
 
 /* ------------------------------------------------------------ How to play (full screen) */
