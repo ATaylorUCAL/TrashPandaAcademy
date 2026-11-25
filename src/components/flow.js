@@ -29,10 +29,12 @@ export function academyMenu(closetIcon = '') {
     ['street', 'Street Smart: learn about road safety. Coming soon.', [37.6, 54.6, 23.1, 33.4], 'hub-soon', [42.7, 84.9, 13]],
     ['online', 'Online Safety: make smart choices online. Coming soon.', [68.2, 54.6, 22.8, 33.4], 'hub-soon', [73.2, 84.9, 13]],
   ];
+  const z = ([l, t, w, h]) => [(l - 3.5) / .93, (t - 3.5) / .93, w / .93, h == null ? null : h / .93]; // art is cropped 3.5% per side (pink frame removed)
+  H.forEach(r => { r[2] = z(r[2]); r[4] = z(r[4]); });
   return `<section class="screen academy-menu hub" aria-label="Trash Panda Academy: pick an adventure">
   ${img('hub-bg.webp', '', 'ac-bg')}
   <h1 class="sr-only" tabindex="-1">Trash Panda Academy. Pick an adventure!</h1>
-  <div class="hub-sign" aria-hidden="true">${img('hub-sign.webp')}</div>
+  <div class="hub-sign" aria-hidden="true">${img('hub-header.webp')}</div>
   ${H.map(([id, label, card]) => `<button class="ac-hit hub-card" style="${box(card)}" data-learning-pack="${id}" aria-label="${label}" tabindex="-1"></button>`).join('')}
   ${H.map(([id, label, , btnImg, b]) => btn(btnImg, label, `data-learning-pack="${id}"`, b, `hub-btn ${id === 'clean' ? 'hub-go' : ''}`)).join('')}
   ${btn('btn-home', 'Home', 'data-action="home"', [2.2, 3.2, 10.5])}

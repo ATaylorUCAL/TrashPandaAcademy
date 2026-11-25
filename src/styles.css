@@ -1049,7 +1049,7 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 
 /* ===== Adventure hub (Nov 24 art, 16:9) ===== */
 main:has(.academy-menu.hub) { width: min(1500px, 100%, calc((100svh - 16px) * 1.7778)); }
-.academy-menu.hub { aspect-ratio: 1672 / 941; }
+.academy-menu.hub { aspect-ratio: 1554 / 875; }
 .hub .ac-btn img { height: auto; }
 .hub .hub-card { border-radius: 3cqw; z-index: 2; }
 .hub .hub-card:hover ~ .hub-btn, .hub .hub-btn:hover { filter: brightness(1.06); }
@@ -1057,7 +1057,7 @@ main:has(.academy-menu.hub) { width: min(1500px, 100%, calc((100svh - 16px) * 1.
 @keyframes hub-pulse { 50% { transform: scale(1.07); } }
 .hub .ac-closet { right: 1.8%; bottom: 3.6%; width: 5.6%; }
 /* The sign swings down from above the frame */
-.hub-sign { position: absolute; left: 36%; top: 1.5%; width: 28%; z-index: 4; pointer-events: none; transform-origin: 50% -40%; animation: sign-drop 1.15s cubic-bezier(.25,.9,.3,1) .15s both; }
+.hub-sign { position: absolute; left: 33%; top: 5.5%; width: 34%; z-index: 4; pointer-events: none; transform-origin: 50% -40%; animation: sign-drop 1.15s cubic-bezier(.25,.9,.3,1) .15s both; }
 .hub-sign img { width: 100%; height: auto; display: block; filter: drop-shadow(0 .8cqw 1cqw rgba(60,30,90,.25)); }
 @keyframes sign-drop {
   0% { transform: translateY(-160%) rotate(0); }
