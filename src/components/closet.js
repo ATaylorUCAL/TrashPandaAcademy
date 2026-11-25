@@ -50,7 +50,7 @@ export function closet(outfit, wallet, progress) {
   ${wallet ? coinCounter(wallet.coins, 'tpa-closet-coins') : ''}
   <div class="tpa-closet-rocco">${avatar({...outfit, badge: progress?.badge})}</div>
   ${hats}${backs}${badges}
-  <button class="tpa-closet-play" data-action="start" aria-label="Play">${ui(R + 'Button_Play')}</button>
+  <button class="tpa-closet-play" data-action="start" aria-label="Play"><img src="public/assets/button-options/play-reference-v2.png" alt="" draggable="false"></button>
   <p class="sr-only" role="status">Earn coins by sorting. Outfits save on this browser.</p>
 </section>`;
 }

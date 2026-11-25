@@ -16,8 +16,8 @@ export const pos = (l, t, w, h) => `left:${l}%;top:${t}%;width:${w}%;${h == null
 /* Panel table. ar = base width / height. f = width as a share of the game frame.
  * x = close button [centre-x %, centre-y %, width %] — sits on the panel corner like the mockups. */
 const PANELS = {
-  pause:    {base: 'Pause_Menu_Popup__Popup_Pause_Menu_Base', ar: 1279 / 973, f: .70, x: [92.2, 21.6, 8.7], close: 'Pause_Menu_Popup__Button_Close_X'},
-  home:     {base: 'Back_to_Home_Popup__Popup_Back_to_Home_Base', ar: 1311 / 1005, f: .64, x: [92, 25.5, 9.5], close: 'Back_to_Home_Popup__Button_Close_X'},
+  pause:    {base: 'Pause_Menu_v2__Base', ar: 1438 / 1094, f: .70, x: [94, 21.5, 8.2], close: 'Pause_Menu_Popup__Button_Close_X'},
+  home:     {base: 'Back_to_Home_v2__Base', ar: 1525 / 1017, f: .66, x: [88.2, 37.4, 10.5], close: null}, // X is baked into the art: invisible tap zone
   coming:   {base: 'Coming_Soon_Popup__Popup_Coming_Soon_Base', ar: 1303 / 904, f: .74, x: [89.7, 21, 8.6], close: 'Coming_Soon_Popup__Button_Close_X'},
   retry:    {base: 'Fresh_Start_Retry_Popup__Popup_Fresh_Start_Base_Clean', ar: 1400 / 935, f: .84, x: [93.1, 14.7, 8.6], close: 'Fresh_Start_Retry_Popup__Button_Close_X'},
   broke:    {base: 'Not_Enough_Coins_Popup__Popup_Not_Enough_Coins_Base', ar: 1400 / 860, f: .74, x: [89.8, 20.7, 8.6], close: 'Not_Enough_Coins_Popup__Button_Close_X'},
@@ -41,7 +41,7 @@ export function control(slug, label, action, box, attr = '') {
 /** A complete popup. closeAction lets a panel's X do something other than close (game over → map). */
 export function panel(id, label, content = '', {closeAction = 'close'} = {}) {
   const p = PANELS[id], [cx, cy, w] = p.x;
-  const x = `<button class="pz-ctl pz-x" style="${pos(cx - w / 2, cy - (w * p.ar) / 2, w)}" data-action="${closeAction}" aria-label="Close">${ui(p.close)}</button>`;
+  const x = `<button class="pz-ctl pz-x" style="${pos(cx - w / 2, cy - (w * p.ar) / 2, w)}" data-action="${closeAction}" aria-label="Close">${p.close ? ui(p.close) : ''}</button>`;
   return `<section class="pz-panel pz-p-${id}" style="--ar:${p.ar.toFixed(4)};--f:${p.f}" role="document" aria-label="${esc(label)}"><h2 id="modal-title" class="sr-only">${esc(label)}</h2>${ui(p.base, '', 'pz-base')}${content}${x}</section>`;
 }
 
@@ -53,14 +53,15 @@ export function pausePanel() {
   return panel('pause', 'Paused', [
     ['Button_Resume_Pink', 'Resume', 'close'], ['Button_Restart_Level', 'Restart level', 'restart-current'],
     ['Button_Go_to_Map', 'Go to map', 'map'], ['Button_Settings', 'Settings', 'settings'],
-  ].map(([s, label, a], i) => control(f + s, label, a, [43, 35.2 + i * 13.4, 46, 12.6])).join(''));
+  ].map(([s, label, a], i) => control(f + s, label, a, [45, 31 + i * 13.6, 44, 12.4])).join(''));
 }
 
 export function exitPanel() {
   const f = 'Back_to_Home_Popup__';
+  // New art: buttons are baked in, so these are invisible tap zones over them.
   return panel('home', 'Back to Home? This attempt will start over. Earned badges and coins stay saved.',
-    control(f + 'Button_Home_Purple', 'Home', 'home', [33.5, 57, 54.5, 15.5]) +
-    control(f + 'Button_Keep_Playing_Pink', 'Keep playing', 'close', [33.5, 75, 54.5, 15.5]));
+    `<button class="pz-ctl pz-hot" style="${pos(14.1, 77.2, 29.2, 13.8)}" data-action="close" aria-label="Stay here"></button>` +
+    `<button class="pz-ctl pz-hot" style="${pos(45.9, 76.7, 38.4, 14.7)}" data-action="home" aria-label="Back to home"></button>`);
 }
 
 export function comingPanel() {
@@ -125,9 +126,9 @@ export function settingsPanel(music, sound) {
   const row = (top, icon, label, action, on) => `<div class="pz-row" style="${pos(8, top, 84, 16)}"><span class="pz-row-icon" aria-hidden="true">${icon}</span><span class="pz-row-label">${label}</span>` +
     `<button class="pz-toggle" data-action="${action}" role="switch" aria-checked="${on}" aria-label="${label}">${ui(f + 'Toggle_' + (on ? 'ON' : 'OFF'))}</button></div>`;
   return panel('settings', 'Settings',
-    row(31, '♫', 'Music', 'music', music) + row(50, '🔊', 'Sound Effects', 'sound', sound) +
-    control(f + 'Button_Reset_to_Default', 'Reset to default', 'settings-default', [8, 71, 40, 18.1]) +
-    control(f + 'Button_Save_Changes', 'Done', 'close', [52, 71, 40, 19.3]));
+    row(40, '🔊', 'Sound Effects', 'sound', sound) +
+    control(f + 'Button_Reset_to_Default', 'Reset to default', 'settings-default', [8, 66, 40, 18.1]) +
+    control(f + 'Button_Save_Changes', 'Done', 'close', [52, 66, 40, 19.3]));
 }
 
 /* ------------------------------------------------------------ How to play (full screen) */
@@ -185,7 +186,7 @@ export function classPanel(step = 0) {
     '',
   ];
   const nav = `<div class="pz-steps" style="${pos(40, 89.2, 46, 7)}">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}` +
-    (step < 2 ? `<button class="pz-step-next" data-class-step="${step + 1}">${step ? 'See leaderboard' : 'Next'} ▸</button>` : `<button class="pz-step-next" data-class-step="0">↺ Replay demo</button>`) + `</div>`;
+    (step < 2 ? `<button class="pz-step-next pz-step-art" data-class-step="${step + 1}" aria-label="${step ? 'See leaderboard' : 'Next'}"><img src="public/assets/production/new/Button_Next.webp" alt="" draggable="false"></button>` : `<button class="pz-step-next" data-class-step="0">↺ Replay demo</button>`) + `</div>`;
   return panel('class', step < 2 ? 'Classroom demo: ' + ['share your class code', 'students enter the code'][step] : 'Teacher leaderboard: class rankings by points. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]} points`).join('; '),
     (step === 2 ? board.map((b, i) => `<span class="pz-lb-pts" style="${pos(80.6, [41.3, 50.8, 60.5, 70.2, 79.8][i], 9.4, 3.2)}">${b[2]} pts</span>`).join('') : '') + (step < 2 ? `<div class="pz-class-cover" style="${pos(30.4, 18.6, 66, 69.4)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(7, 90.6, 17, 3.6)}">Demo only · not live</span>` + nav);
 }

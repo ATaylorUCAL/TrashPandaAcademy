@@ -129,9 +129,9 @@ export function feedback(s, practice, outfit) {
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
   const listen = '<button class="fb-listen art-listen" data-action="listen" aria-label="Hear this again"><img src="public/assets/academy/btn-speaker.webp" alt="" draggable="false"></button>';
   // Layout (Anaya's Nov 13 reference): "Correct!" on top, Rocco left, big speech bubble right, chips above it, Next below.
-  const layout = (cls, label, tagSrc, tagAlt, chips, text, action, why = true) => `<section class="screen feedback-screen fb3 ${cls}" aria-label="${label}">
+  const layout = (cls, label, tagSrc, tagAlt, chips, text, action, why = true, extra = '') => `<section class="screen feedback-screen fb3 ${cls}" aria-label="${label}">
   ${cls.includes('correct') && !cls.includes('incorrect') ? confetti() : ''}${picture('new/feedback-glow.png','','feedback-glow')}
-  <img class="fb-tag" src="${tagSrc}" alt="${tagAlt}">
+  <img class="fb-tag" src="${tagSrc}" alt="${tagAlt}">${extra}
   ${correct ? roccoPose(outfit, 'cheer', 'rocco-cheer.png', 'Rocco celebrating', 'fb-rocco') : picture('rocco-oops.png', 'Rocco encouraging you', 'fb-rocco')}
   <div class="fb-right">
     <div class="fb-chips">${chips}</div>
@@ -143,12 +143,13 @@ export function feedback(s, practice, outfit) {
   if (s.tutorial) return layout('correct tutorial-done', 'You did it', `${A}tag-correct.png`, 'You did it!', '<span class="chip retry">You did it!</span>', `Yes! ${kid(q)[2]} Now you know how to play!`, artButton('new/Button_Lets_Go.png', 'Let’s go to the map!', 'tutorial-done'), false);
   const reward = correct ? (earned ? `<div class="reward-chips fb-chip-row" aria-label="Plus ${earned} points${s.campaign && !s.classroom ? ' and 10 coins' : ''}">${earned === 100 ? '<img class="chip-art" src="public/assets/academy/chip-100.webp" alt="">' : `<span class="chip pts">+${earned} pts</span>`}${s.campaign && !s.classroom ? '<img class="chip-art" src="public/assets/academy/chip-10coins.webp" alt="">' : ''}</div>` : `<div class="reward-chips fb-chip-row"><span class="chip retry">Got it on the retry!</span></div>`) : '';
   return layout(`${correct ? 'correct' : 'incorrect'} ${q.boss && correct ? 'boss-cleared' : ''}`, 'Sorting feedback', tag, correct ? 'Correct!' : 'Not quite!',
-    reward + (q.boss && correct ? '<div class="stamp boss-stamp" aria-hidden="true">BOSS CLEARED!</div>' : ''), kid(q)[2],
-    correct ? artButton('new/Button_Next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : artButton('new/Button_Try_Again.png', 'Try again', 'retry'));
+    reward, kid(q)[2],
+    correct ? artButton('new/Button_Next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : artButton('new/Button_Try_Again.png', 'Try again', 'retry'),
+    true, q.boss && correct ? '<div class="stamp boss-stamp fb-boss" aria-hidden="true">BOSS CLEARED!</div>' : '');
 }
 
 const learnButtons = (missed) => `<div class="learn-actions">${missed ? '<button class="soft-btn" data-action="practice">↻ Practise missed items</button>' : ''}<button class="soft-btn" data-action="review">📒 Review my answers</button></div>`;
-const starsRow = stars => `<div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}gold-star.png" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>`;
+const starsRow = stars => `<div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}gold-star.webp" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>`;
 const banner = (stars, perfect) => stars >= 2
   ? `<img class="results-tag" src="${A}tag-great.png" alt="${perfect ? 'Perfect!' : 'Great job!'}">${perfect ? '<div class="stamp perfect-stamp" aria-hidden="true">PERFECT!</div>' : ''}`
   : `<div class="text-banner" role="img" aria-label="Almost there!">Almost there!</div>`;
@@ -156,20 +157,10 @@ const banner = (stars, perfect) => stars >= 2
 /* Practice rounds (missed items only). */
 export function results(s, practice, best, coinsEarned = 0, outfit) {
   const right = s.answers.filter(a => a.correct).length, total = s.items.length, stars = Math.min(3, right === total ? 3 : right >= total * .6 ? 2 : right >= total * .4 ? 1 : 0);
-  return `<section class="screen result-screen" aria-label="Practice results">
-  ${stars >= 2 ? sparkle() + confetti() : ''}${banner(stars, right === total)}
-  <h1 class="sr-only" tabindex="-1">Practice done: ${right} of ${total} right on the first try.</h1>
-  ${starsRow(stars)}
-  ${roccoPose(outfit, 'medal', 'rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco')}
-  <div class="bubble pill results-bubble">
-    <p class="results-total">Practice: <b>${right}/${total}</b></p>
-    <p class="results-rank">${right === total ? 'You’ve got these now!' : 'Keep practising, you’re learning!'}</p>
-  </div>
-  <div class="result-actions">
-    ${artButton('new/Button_Go_to_Map_Green.png','Go to Map','map')}
-    ${learnButtons(right < total)}
-  </div>
-</section>`;
+  return resultsLayout({cls: 'result-screen practice-results', label: 'Practice results', happy: stars >= 2, stars, perfect: right === total,
+    sr: `Practice done: ${right} of ${total} right on the first try.`, title: `Practice: <b>${right}/${total}</b>`,
+    line: right === total ? 'You’ve got these now!' : 'Keep practising, you’re learning!',
+    buttons: [artButton('new/Button_Go_to_Map_Green.png', 'Go to Map', 'map')], missed: right < total, outfit});
 }
 
 /* End of a campaign level: honest about the result. Passing needs 2+ stars. */
@@ -177,21 +168,30 @@ export function levelComplete(s, info, outfit) {
   const { level, right, total, stars, passed, coins, newBest } = info, perfect = right === total, next = levels[level + 1];
   const needed = Math.ceil(total * .6);
   const line = passed ? (level < 2 ? `Next up: ${next.name}` : 'Award ceremony unlocked!') : `Get ${needed} of ${total} right to clear this level.`;
-  return `<section class="screen levelup-screen level-${level} ${passed ? '' : 'not-passed'}" aria-label="Level ${passed ? 'complete' : 'result'}">
-  ${passed ? sparkle() + confetti() : ''}${banner(passed ? Math.max(stars, 2) : stars, perfect)}
-  <h1 class="sr-only" tabindex="-1">${passed ? (perfect ? 'Perfect!' : 'Great job!') : 'Almost there!'} Level ${level + 1}: ${right} of ${total} right on the first try. ${stars} of 3 stars.</h1>
-  ${starsRow(stars)}
-  ${passed ? roccoPose(outfit, 'medal', 'rocco-medal.png', 'Rocco holding a recycling medal', 'results-rocco') : picture('rocco-oops.png', 'Rocco cheering you on', 'results-rocco')}
-  <div class="bubble pill results-bubble">
-    <p class="results-total">Level ${level + 1}${passed ? ' clean!' : ':'} <b>${right}/${total}</b></p>
-    <p class="results-rank">${line}</p>
-    <p class="results-points">${s.score} pts · <span class="coin-line">${coinIcon}+${coins}</span>${newBest ? ' · New best!' : ''}</p>
+  const primary = passed
+    ? (level < 2 ? artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next') : `<button class="soft-btn big gold rs-ceremony" data-action="ceremony">🏆 Award Ceremony</button>`)
+    : `<button class="art-button" data-action="level-retry" aria-label="Try this level again"><img src="public/assets/academy/btn-try-again-green.webp" alt="" draggable="false"></button>`;
+  const secondary = passed ? artButton('new/Button_Restart_Level.png', 'Play this level again', 'level-retry') : artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next');
+  return resultsLayout({cls: `levelup-screen level-${level} ${passed ? '' : 'not-passed'}`, label: `Level ${passed ? 'complete' : 'result'}`, happy: passed, stars, perfect,
+    sr: `${passed ? (perfect ? 'Perfect!' : 'Great job!') : 'Almost there!'} Level ${level + 1}: ${right} of ${total} right on the first try. ${stars} of 3 stars.`,
+    title: `Level ${level + 1}${passed ? ' clean!' : ':'} <b>${right}/${total}</b>`, line,
+    extra: `<p class="rs-points">${s.score} pts <span class="rs-dot">·</span> ${coinIcon} +${coins}${newBest ? ' <span class="rs-dot">·</span> New best!' : ''}</p>`,
+    buttons: [primary, secondary], missed: !perfect, outfit});
+}
+
+/* Shared results layout: banner, Rocco left; stars, score card and two button rows on the right. */
+function resultsLayout({cls, label, happy, stars, perfect, sr, title, line, extra = '', buttons, missed, outfit}) {
+  return `<section class="screen rs2 ${cls}" aria-label="${label}">
+  ${happy ? sparkle() + confetti() : ''}
+  <div class="rs-banner">${banner(happy ? Math.max(stars, 2) : stars, perfect)}</div>
+  <h1 class="sr-only" tabindex="-1">${sr}</h1>
+  ${happy ? roccoPose(outfit, 'medal', 'rocco-medal.png', 'Rocco holding a recycling medal', 'rs-rocco') : picture('rocco-oops.png', 'Rocco cheering you on', 'rs-rocco')}
+  <div class="rs-right">
+    ${starsRow(stars)}
+    <div class="rs-card"><p class="rs-title">${title}</p><p class="rs-line">${line}</p>${extra}</div>
+    <div class="rs-row rs-main">${buttons.join('')}</div>
+    <div class="rs-row rs-learn">${missed ? '<button class="art-button" data-action="practice" aria-label="Practise missed items"><img src="public/assets/academy/btn-practise.webp" alt="" draggable="false"></button>' : ''}<button class="art-button" data-action="review" aria-label="Review my answers"><img src="public/assets/academy/btn-review.webp" alt="" draggable="false"></button></div>
   </div>
-  ${passed ? picture('new/' + ['Badge_01_Neighbourhood', 'Badge_02_Park', 'Badge_03_Clean_Town'][level] + '.png', 'Badge earned', 'earned-badge') : ''}
-  <div class="result-actions">${passed
-    ? (level < 2 ? artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next') : `<button class="soft-btn big gold" data-action="ceremony">🏆 Award Ceremony</button>`) + artButton('new/Button_Restart_Level.png', 'Play this level again', 'level-retry')
-    : artButton('new/Button_Restart_Level.png', 'Try this level again', 'level-retry') + artButton('new/Button_Go_to_Map_Green.png', 'Go to map', 'level-next')}
-    ${learnButtons(!perfect)}</div>
 </section>`;
 }
 
@@ -220,7 +220,7 @@ export function gate(g, packId) {
 }
 
 /* Decorative stars scattered around the Great Job banner. */
-const sparkle = () => `<div class="sparkles" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<img class="sparkle s${i}" src="${A}gold-star.png" alt="">`).join('')}</div>`;
+const sparkle = () => `<div class="sparkles" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(i => `<img class="sparkle s${i}" src="${A}gold-star.webp" alt="">`).join('')}</div>`;
 
 /* --------------------------------------------------------- Level complete */
 function confetti() { return `<div class="confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--x:${(i*37)%100}%;--delay:${(i%6)*.08}s;--hue:${i*43}deg"></i>`).join('')}</div>`; }

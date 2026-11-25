@@ -91,8 +91,7 @@ export function packPopup(id, notified = false) {
 export function waitlistPopup(id) {
   const p = POPS[id] || POPS.kitchen;
   return `<section class="pz-panel ac-pop ac-waitlist" style="--ar:1.1092;--f:.5" role="document" aria-label="You’re on the list">
-  <h2 id="modal-title" class="sr-only">You’re on the list for ${p.name}! We’ll let you know as soon as this adventure is ready. (Demo only: nothing is sent.)</h2>${img('waitlist-base.webp', '', 'pz-base')}
+  <h2 id="modal-title" class="sr-only">You’re on the list for ${p.name}! We’ll let you know as soon as this adventure is ready. (Demo only: nothing is sent.)</h2>${img('waitlist-base.webp', '', 'pz-base')}<div class="wl-burst" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
   <button class="pz-ctl" style="${box([33, 87.1, 34, 12.9])}" data-action="close" aria-label="Got it">${img('btn-got-it.webp')}</button>
-  <button class="pz-ctl pz-x" style="${box([86.5, 21, 9.5, 10.8])}" data-action="close" aria-label="Close">${img('waitlist-x.webp')}</button>
 </section>`;
 }

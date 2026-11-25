@@ -1,7 +1,9 @@
 import {academyMenu,cleanTownMap,packPopup,waitlistPopup,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
 import {readAloud,stopReading} from './game/narration.js';
 import {ui,pausePanel,exitPanel,comingPanel,insufficientPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,gatePanel,coinsAddedPanel,toast} from './components/overhaul.js';
-import {startMusic,stopMusic} from './game/audio.js';
+import {stopMusic} from './game/audio.js';
+import {warmImages} from './game/preload.js';
+const startMusic = () => {}; // music removed (Nov 24): the generated tune sounded bad
 import {createCampaign,normalizeProgress,finishStage,unlocked,heartsLeft,recordAchievement,hintFor,COINS_PER_CORRECT,ACHIEVEMENT_GOALS} from './game/campaign.js';
 import {heartsPill,coinCounter,consequenceView,gameOver,endingView,endingBeats} from './components/campaign.js';
 import { questions } from './data/questions.js';
@@ -21,7 +23,7 @@ const storyKey = 'tpa-story-seen-v1', scoreKey = 'tpa-illustrated-best-v2', wall
 let progress = normalizeProgress(read(progressKey, null));
 let wallet = normalizeWallet(read(walletKey, null));
 let outfit = normalizeOutfit(read(outfitKey, null));
-let music = store.get('tpa-music-v1') === '1', sound = store.get('tpa-sound-v1') === '1', storySeen = store.get(storyKey) === '1';
+let music = false, sound = store.get('tpa-sound-v1') === '1', storySeen = store.get(storyKey) === '1';
 let best = Math.max(0, Math.min(questions.length * 100, Number(store.get(scoreKey)) || 0));
 let state = null, practice = false, screen = 'home', storyStep = 0, endingStep = 0, levelInfo = null, pendingGate = null, audio;
 
@@ -71,7 +73,7 @@ function mapHud() {
     hearts: heartsPill(3, 'ac-hearts'), coins: coinCounter(wallet.coins, 'ac-coins'),
     back: `<button class="ac-map-btn back" data-action="start" aria-label="Back to adventures">${ui(L + 'Button_Back_Purple')}</button>`,
     progress: `<button class="ac-map-btn prog" data-action="progress" aria-label="My progress">${ui(L + 'Button_Progress_Blue')}</button>`,
-    help: `<button class="ac-help" data-action="tutorial" aria-label="Show me how to play">?</button>`,
+    help: `<button class="ac-help" data-action="tutorial" aria-label="Show me how to play"><img src="public/assets/academy/btn-help.webp" alt="" draggable="false"></button>`,
   };
 }
 function openMap() { screen = 'map'; state = null; render(); focus('h1'); }
@@ -113,7 +115,18 @@ function choose(bin) {
   const result = recordAchievement(progress, q, state.lastAttempt.correct);
   progress = result.progress; saveProgress();
   result.earned.forEach((id, i) => setTimeout(() => showAchievement(id), 600 + i * 4200));
-  render(); focus('#feedback');
+  dropInto(bin, state.lastAttempt.correct, () => { render(); main.querySelector('.screen')?.classList.add(state.lastAttempt.correct ? 'fb-arrive' : 'cq-arrive'); focus('#feedback'); });
+}
+// The item flies into the chosen bin (the bin bounces, or shakes on a miss), then the next scene comes in.
+let dropping = false;
+function dropInto(bin, correct, then) {
+  const item = main.querySelector('#sorting-item'), target = main.querySelector(`[data-bin="${bin}"]`);
+  if (!item || !target || matchMedia('(prefers-reduced-motion: reduce)').matches) { then(); return; }
+  dropping = true;
+  const a = item.getBoundingClientRect(), b = target.getBoundingClientRect();
+  item.style.setProperty('--tx', `${b.left + b.width / 2 - (a.left + a.width / 2)}px`); item.style.setProperty('--ty', `${b.top + b.height * .25 - (a.top + a.height / 2)}px`);
+  item.classList.add('drop-to'); target.classList.add(correct ? 'bin-yes' : 'bin-no');
+  setTimeout(() => { dropping = false; then(); }, correct ? 480 : 620);
 }
 
 function finishLevel() {
@@ -198,7 +211,11 @@ function handle(e) {
     else openModal(packPopup(d.learningPack));
     return;
   }
-  if (d.notify) { openModal(waitlistPopup(d.notify)); announce('You’re on the list. Demo only, nothing is sent.'); return; }
+  if (d.notify) { // pack popup shrinks away, then the waitlist popup bounces in with a sparkle burst
+    const cur = modal.querySelector('.pz-panel'), id = d.notify;
+    const show = () => { openModal(waitlistPopup(id)); const p = modal.querySelector('.ac-waitlist'); p?.classList.remove('pz-swap'); p?.classList.add('wl-in'); announce('You’re on the list. Demo only, nothing is sent.'); };
+    if (cur && !matchMedia('(prefers-reduced-motion: reduce)').matches) { cur.classList.add('pz-out'); setTimeout(show, 260); } else show();
+    return; }
   if (d.classStep !== undefined) { openModal(classPanel(Number(d.classStep))); return; }
   if (d.level !== undefined) { if (!button.getAttribute('aria-disabled')) startLevel(Number(d.level)); return; }
   if (d.link) { askGrownUp('link', d.link); return; }
@@ -231,8 +248,8 @@ function handle(e) {
     case 'ending-next': if (endingStep < 3) { endingStep++; render(); focus('h1'); } else openMap(); break;
     case 'level-retry': startLevel(levelInfo?.level ?? 0); break;
     case 'restart-current': if (modal.open) modal.close(); startLevel(state?.level ?? 0); break;
-    case 'retry': state = {...retry(state),guided:true}; render(); focus('#item-title'); break;
-    case 'next': {
+    case 'retry': state = {...retry(state),guided:true}; render(); main.querySelector('.screen')?.classList.add('back-to-game'); focus('#item-title'); break;
+    case 'next': setTimeout(() => main.querySelector('.game-screen')?.classList.add('back-to-game'), 0); {
       if (!state || state.phase !== 'feedback') break;
       if (!state.lastAttempt.correct) break; // Correct the item before advancing; never end practice for mistakes.
       state = advance(state);
@@ -294,6 +311,7 @@ document.addEventListener('keydown', e => {
   if (earned.length) { progress.achievements.push(...earned); saveProgress(); earned.forEach((id, i) => setTimeout(() => showAchievement(id), 900 + i * 4000)); }
 })();
 render();
+addEventListener('load', () => setTimeout(warmImages, 600), {once: true});
 
 // Design mode (?design): jump to a screen without playing through.
 window.__tpaShow = name => {
