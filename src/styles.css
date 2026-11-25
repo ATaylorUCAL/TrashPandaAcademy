@@ -1199,3 +1199,41 @@ main:has(.consequence-screen) { width: min(1200px, 100%, calc((100svh - 16px) * 
 .fb3 .stamp { position: absolute; right: 4%; top: 18%; }
 .fb3 .fb-bubble { padding: 2.2cqw 4.4cqw 6.4cqw 4.6cqw; }
 .fb3 .fb-bubble p { font-size: 3.9cqw; line-height: 1.18; }
+
+/* ===== New speaker button art everywhere ===== */
+.art-listen { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 50%; cursor: pointer; width: 6cqw; height: 6cqw; min-width: 40px; min-height: 40px; transition: scale .15s cubic-bezier(.3,1.6,.5,1); }
+.art-listen img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 .3cqw .3cqw #0002); }
+.art-listen:hover { scale: 1.08; } .art-listen:active { scale: .94; }
+.game-screen > .art-listen { width: 6.4cqw; height: 6.4cqw; top: 15%; right: 2.5%; }
+.story-screen .art-listen, .ending-card .art-listen { width: 5.4cqw; height: 5.4cqw; vertical-align: middle; }
+
+/* ===== Map hearts: bigger, no backdrop ===== */
+.clean-town-map .ac-hearts { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; height: 9.5% !important; top: 1.6% !important; right: 17.2% !important; gap: .2cqw !important; }
+.clean-town-map .ac-hearts img { height: 100% !important; width: auto; filter: drop-shadow(0 .3cqw .3cqw #0003); }
+
+/* ===== Correct screen, take 3: bigger and proportioned like the reference ===== */
+.fb3 .fb-tag { left: 21%; width: 58%; top: 1.5%; height: 19.5%; }
+.fb3 .fb-rocco { left: -1%; width: 52%; height: 84%; bottom: -1%; }
+.fb3 .fb-chips { left: 21%; width: 58%; top: 20.6%; height: 7%; gap: 1.2cqw; align-items: center; }
+.fb3 .fb-chips .reward-chips { height: 100%; align-items: center; }
+.fb3 .chip-art { height: 100%; width: auto; display: block; filter: drop-shadow(0 .3cqw .3cqw #0002); }
+.fb3 .fb-bubble { left: 48.5%; top: 28.5%; width: 47%; padding: 2.4cqw 4cqw 7cqw 5cqw; }
+.fb3 .fb-bubble p { font-size: 4.5cqw; line-height: 1.15; }
+.fb3 .fb-listen.art-listen { position: absolute; right: 2.4%; left: auto; top: 3%; width: 7.6cqw; height: 7.6cqw; z-index: 6; }
+.fb3 .fb-next { left: 55%; width: 34%; top: 83.5%; }
+.fb3 .fb-why { left: 2.5%; top: 3%; bottom: auto; width: auto; text-align: left; font-size: 1.35cqw; }
+
+/* ===== Consequence panel: manager big enough to see (she peeks over the top) ===== */
+.consequence-dialog.cq2 { position: relative; grid-template-columns: 19% 1fr 24%; overflow: visible; padding: 1.2cqw 3cqw 1.2cqw 1.6cqw; }
+.cq2 .manager-reaction { position: absolute; left: .5%; bottom: 0; width: 19%; height: 165%; max-height: none; object-fit: contain; object-position: center bottom; z-index: 3; filter: drop-shadow(0 .6cqw .5cqw #0003); }
+.cq2 .cq-text { grid-column: 2; }
+.cq2 .consequence-next { grid-column: 3; }
+.cq2 .cq-listen.art-listen { position: relative; width: 5.2cqw; height: 5.2cqw; transform: none; }
+.cq2 .cq-text h1 { font-size: 3.6cqw; }
+.cq2 .cq-text .sorting-rule { font-size: 2.9cqw !important; }
+.cq2 .manager-reaction { left: 2.5%; width: 15%; height: 150%; bottom: 4%; }
+.fb3 .fb-chips { height: 8%; top: 20.4%; }
+.consequence-screen .consequence-picture { position: relative; z-index: 1; }
+.consequence-dialog.cq2 { z-index: 2; grid-template-columns: 21% 1fr 23%; }
+.cq2 .manager-reaction { left: 1.5%; width: 19.5%; height: 175%; bottom: 3%; }
+.cq2 .cq-text .sorting-rule { font-size: 2.6cqw !important; }

@@ -127,7 +127,7 @@ const roccoPose = (outfit, pose, fallback, alt, cls) => {
 export function feedback(s, practice, outfit) {
   const q = s.items[s.index], correct = s.lastAttempt.correct, earned = s.lastAttempt.earned;
   const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
-  const listen = '<button class="fb-listen" data-action="listen" aria-label="Hear this again"><span aria-hidden="true">🔊</span></button>';
+  const listen = '<button class="fb-listen art-listen" data-action="listen" aria-label="Hear this again"><img src="public/assets/academy/btn-speaker.webp" alt="" draggable="false"></button>';
   // Layout (Anaya's Nov 13 reference): "Correct!" on top, Rocco left, big speech bubble right, chips above it, Next below.
   const layout = (cls, label, tagSrc, tagAlt, chips, text, action, why = true) => `<section class="screen feedback-screen fb3 ${cls}" aria-label="${label}">
   ${cls.includes('correct') && !cls.includes('incorrect') ? confetti() : ''}${picture('new/feedback-glow.png','','feedback-glow')}
@@ -135,13 +135,13 @@ export function feedback(s, practice, outfit) {
   ${correct ? roccoPose(outfit, 'cheer', 'rocco-cheer.png', 'Rocco celebrating', 'fb-rocco') : picture('rocco-oops.png', 'Rocco encouraging you', 'fb-rocco')}
   <div class="fb-right">
     <div class="fb-chips">${chips}</div>
-    <div class="fb-bubble" id="feedback" tabindex="-1" aria-label="Rocco says"><p>${text}</p>${listen}</div>
+    <div class="fb-bubble" id="feedback" tabindex="-1" aria-label="Rocco says"><p>${text}</p></div>${listen}
     <div class="fb-next">${action}</div>
     ${why ? '<button class="fb-why" data-action="adult-detail">For grown-ups · Why?</button>' : ''}
   </div>
 </section>`;
   if (s.tutorial) return layout('correct tutorial-done', 'You did it', `${A}tag-correct.png`, 'You did it!', '<span class="chip retry">You did it!</span>', `Yes! ${kid(q)[2]} Now you know how to play!`, artButton('new/Button_Lets_Go.png', 'Let’s go to the map!', 'tutorial-done'), false);
-  const reward = correct ? (earned ? `<div class="reward-chips fb-chip-row" aria-label="Plus ${earned} points${s.campaign && !s.classroom ? ' and 10 coins' : ''}"><span class="chip pts">+${earned} pts</span>${s.campaign && !s.classroom ? `<span class="chip coins">${coinIcon}+10</span>` : ''}</div>` : `<div class="reward-chips fb-chip-row"><span class="chip retry">Got it on the retry!</span></div>`) : '';
+  const reward = correct ? (earned ? `<div class="reward-chips fb-chip-row" aria-label="Plus ${earned} points${s.campaign && !s.classroom ? ' and 10 coins' : ''}">${earned === 100 ? '<img class="chip-art" src="public/assets/academy/chip-100.webp" alt="">' : `<span class="chip pts">+${earned} pts</span>`}${s.campaign && !s.classroom ? '<img class="chip-art" src="public/assets/academy/chip-10coins.webp" alt="">' : ''}</div>` : `<div class="reward-chips fb-chip-row"><span class="chip retry">Got it on the retry!</span></div>`) : '';
   return layout(`${correct ? 'correct' : 'incorrect'} ${q.boss && correct ? 'boss-cleared' : ''}`, 'Sorting feedback', tag, correct ? 'Correct!' : 'Not quite!',
     reward + (q.boss && correct ? '<div class="stamp boss-stamp" aria-hidden="true">BOSS CLEARED!</div>' : ''), kid(q)[2],
     correct ? artButton('new/Button_Next.png', s.index + 1 === s.items.length ? 'See results' : 'Next item', 'next') : artButton('new/Button_Try_Again.png', 'Try again', 'retry'));
