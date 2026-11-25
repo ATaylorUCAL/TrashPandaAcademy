@@ -1,6 +1,6 @@
 import {A} from './ui.js';
 import {stages,unlocked,stageStars} from '../game/campaign.js';
-export const packs=[{id:'clean',name:'Clean Town',icon:'♻️',line:'Help Rocco sort!',status:'Play free'},{id:'kitchen',name:'Kitchen Safety',icon:'🍳',line:'Cook safely with Rocco.',status:'Coming soon'},{id:'street',name:'Street Smart',icon:'🚦',line:'Explore roads and crossings.',status:'Coming soon'}];
+export const packs=[{id:'clean',name:'Clean Town',icon:'♻️',line:'Help Rocco sort!',status:'Play free'},{id:'kitchen',name:'Kitchen Safety',icon:'🍳',line:'Cook safely with Rocco.',status:'Coming soon'},{id:'street',name:'Street Smart',icon:'🚦',line:'Explore roads and crossings.',status:'Coming soon'},{id:'online',name:'Online Safety',icon:'💻',line:'Make smart choices online.',status:'Coming soon'}];
 export const simple={banana:['Banana peel','Take the sticker off.','Food scraps go in the green bin.'],pizza:['Messy pizza box','Food is stuck on it.','Food-covered boxes go in the green bin.'],bottle:['Empty bottle','No drink left inside.','Empty bottles go in the blue bin.'],can:['Empty can','No drink left inside.','Empty cans go in the blue bin.'],apple:['Apple core','Take the sticker off.','Food scraps go in the green bin.'],cup:['Empty paper cup','Take the lid off.','Empty cups go in the blue bin.'],cardboard:['Cardboard box','Empty it. Flatten it.','Cardboard goes in the blue bin.'],paper:['Clean paper','Keep food off it.','Clean paper goes in the blue bin.'],yogurt:['Empty yogurt cup','Empty it first.','Empty plastic cups go in the blue bin.'],food:['Food scraps','Take the wrappers off.','Food scraps go in the green bin.'],bag:['Empty plastic bag','No food left inside.','Empty bags go in Calgary’s blue bin.'],jar:['Empty glass jar','Take the lid off.','Empty jars go in the blue bin.'],wrapper:['Empty chip bag','Shake out the crumbs.','Empty chip bags go in Calgary’s blue bin.'],sponge:['Old sponge','It is worn out.','Old sponges go in the black bin.'],floss:['Used floss','It cleaned your teeth.','Used floss goes in the black bin.'],tablet:['Old tablet','It has a battery.','Ask a grown-up for a drop-off trip.']};
 export const kid=q=>simple[q.id]||[q.title,q.description,q.explanation];
 export const listenButton=()=>'<button class="listen-button" data-action="listen" aria-label="Hear this again">🔊 <span>Listen</span></button>';
@@ -22,16 +22,23 @@ const img = (f, alt = '', cls = '') => `<img src="${AC}${f}" alt="${alt}" ${cls 
 const btn = (f, label, attrs, b, cls = '') => `<button class="ac-btn ${cls}" style="${box(b)}" ${attrs} aria-label="${label}">${img(f + '.webp')}</button>`;
 
 export function academyMenu(closetIcon = '') {
-  return `<section class="screen academy-menu" aria-label="Trash Panda Academy: pick an adventure">
-  ${img('menu-bg.webp', '', 'ac-bg')}
+  // Adventure hub (Anaya's Nov 24 art, 16:9). Buttons sit on each card's bottom edge; the whole card is tappable too.
+  const H = [
+    ['clean', 'Clean Town: sort and help the town shine. Play free.', [13.6, 25, 21.4, 31.5], 'hub-play', [18.3, 52.5, 12]],
+    ['kitchen', 'Kitchen Safety: learn safe kitchen habits. Coming soon.', [64, 15, 21, 37.5], 'hub-soon', [69.3, 49.2, 13]],
+    ['street', 'Street Smart: learn about road safety. Coming soon.', [37.6, 54.6, 23.1, 33.4], 'hub-soon', [42.7, 84.9, 13]],
+    ['online', 'Online Safety: make smart choices online. Coming soon.', [68.2, 54.6, 22.8, 33.4], 'hub-soon', [73.2, 84.9, 13]],
+  ];
+  return `<section class="screen academy-menu hub" aria-label="Trash Panda Academy: pick an adventure">
+  ${img('hub-bg.webp', '', 'ac-bg')}
   <h1 class="sr-only" tabindex="-1">Trash Panda Academy. Pick an adventure!</h1>
-  ${btn('card-clean', 'Clean Town: help Rocco sort. Play free.', 'data-learning-pack="clean"', [6.12, 31.45, 28.78, 49.8], 'ac-card')}
-  ${btn('card-kitchen', 'Kitchen Safety: coming soon.', 'data-learning-pack="kitchen"', [35.68, 32.03, 28.91, 49.22], 'ac-card')}
-  ${btn('card-street', 'Street Smart: coming soon.', 'data-learning-pack="street"', [65.49, 31.84, 28.52, 49.02], 'ac-card')}
-  ${btn('btn-home', 'Home', 'data-action="home"', [13.41, 84.96, 14.19, 8.01])}
-  ${btn('btn-settings', 'Settings', 'data-action="settings"', [28.78, 84.96, 15.62, 7.81])}
-  ${btn('btn-grownups', 'For grown-ups', 'data-action="parents"', [45.83, 84.96, 19.66, 7.81])}
-  ${btn('btn-teachers', 'For teachers', 'data-action="teachers"', [66.93, 84.96, 19.66, 7.81])}
+  <div class="hub-sign" aria-hidden="true">${img('hub-sign.webp')}</div>
+  ${H.map(([id, label, card]) => `<button class="ac-hit hub-card" style="${box(card)}" data-learning-pack="${id}" aria-label="${label}" tabindex="-1"></button>`).join('')}
+  ${H.map(([id, label, , btnImg, b]) => btn(btnImg, label, `data-learning-pack="${id}"`, b, `hub-btn ${id === 'clean' ? 'hub-go' : ''}`)).join('')}
+  ${btn('btn-home', 'Home', 'data-action="home"', [2.2, 3.2, 10.5])}
+  ${btn('btn-settings', 'Settings', 'data-action="settings"', [13.3, 3.2, 11.5])}
+  ${btn('btn-grownups', 'For grown-ups', 'data-action="parents"', [70.2, 3.2, 13.4])}
+  ${btn('btn-teachers', 'For teachers', 'data-action="teachers"', [84.4, 3.2, 13.4])}
   <div class="ac-closet">${closetIcon}</div>
 </section>`;
 }

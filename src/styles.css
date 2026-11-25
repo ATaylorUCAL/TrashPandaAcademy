@@ -1033,8 +1033,8 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 .tutorial-mode .item-station { z-index: 6; }
 
 /* Home: bigger Rocco + Play (Anaya, Nov 23) */
-.home-screen .home-logo { top: 1.5%; height: 27%; left: 21%; width: 58%; }
-.home-screen .home-opener { left: 25%; top: 25%; width: 50%; height: 51%; }
+.home-screen .home-logo { top: 4%; height: 27%; left: 21%; width: 58%; }
+.home-screen .home-opener { left: 28.5%; top: 32%; width: 43%; height: 44%; }
 .home-screen .home-actions { left: 29%; width: 42%; top: 74%; }
 .home-screen .home-play { height: 12cqw; }
 .home-screen .home-play:hover { transform: scale(1.05); }
@@ -1046,3 +1046,25 @@ main:has(.academy-menu), main:has(.clean-town-map) { width: min(1400px, 100%, ca
 /* No focus boxes for taps/clicks (Safari draws them when a popup auto-focuses its first button). Keyboard users still get them. */
 .pointer-input :focus, .pointer-input :focus-visible { outline: none !important; }
 .pointer-input .pz-ctl:focus-visible, .pointer-input .ac-btn:focus-visible { background: none; }
+
+/* ===== Adventure hub (Nov 24 art, 16:9) ===== */
+main:has(.academy-menu.hub) { width: min(1500px, 100%, calc((100svh - 16px) * 1.7778)); }
+.academy-menu.hub { aspect-ratio: 1672 / 941; }
+.hub .ac-btn img { height: auto; }
+.hub .hub-card { border-radius: 3cqw; z-index: 2; }
+.hub .hub-card:hover ~ .hub-btn, .hub .hub-btn:hover { filter: brightness(1.06); }
+.hub .hub-go { animation: hub-pulse 1.6s ease-in-out 1.4s infinite; }
+@keyframes hub-pulse { 50% { transform: scale(1.07); } }
+.hub .ac-closet { right: 1.8%; bottom: 3.6%; width: 5.6%; }
+/* The sign swings down from above the frame */
+.hub-sign { position: absolute; left: 36%; top: 1.5%; width: 28%; z-index: 4; pointer-events: none; transform-origin: 50% -40%; animation: sign-drop 1.15s cubic-bezier(.25,.9,.3,1) .15s both; }
+.hub-sign img { width: 100%; height: auto; display: block; filter: drop-shadow(0 .8cqw 1cqw rgba(60,30,90,.25)); }
+@keyframes sign-drop {
+  0% { transform: translateY(-160%) rotate(0); }
+  45% { transform: translateY(6%) rotate(0); }
+  58% { transform: translateY(-2%) rotate(3deg); }
+  72% { transform: translateY(1%) rotate(-2deg); }
+  86% { transform: translateY(0) rotate(1deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .hub-sign, .hub .hub-go { animation: none; } }

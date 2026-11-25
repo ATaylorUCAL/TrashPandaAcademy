@@ -185,7 +185,7 @@ function handle(e) {
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
   const d = button.dataset;
-  if (d.learningPack) {if(d.learningPack==='clean'){if(!storySeen){storyStep=0;screen='story';state=null;render();focus('#story-title');}else if(store.get('tpa-tutorial-v2')!=='1'){showTutorial();}else openMap();}else openModal(packPopup(d.learningPack));return;}
+  if (d.learningPack) {if(d.learningPack==='clean'){if(!storySeen){storyStep=0;screen='story';state=null;render();focus('#story-title');}else if(store.get('tpa-tutorial-v2')!=='1'){showTutorial();}else openMap();}else openModal(d.learningPack==='online'?comingPanel():packPopup(d.learningPack));return;}
   if (d.notify) { openModal(packPopup(d.notify, true)); announce('You’re on the list. Demo only, nothing is sent.'); return; }
   if (d.classStep !== undefined) { openModal(classPanel(Number(d.classStep))); return; }
   if (d.level !== undefined) { if (!button.getAttribute('aria-disabled')) startLevel(Number(d.level)); return; }
