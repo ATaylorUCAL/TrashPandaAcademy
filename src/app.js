@@ -1,4 +1,4 @@
-import {academyMenu,cleanTownMap,packPopup,waitlistPopup,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
+import {academyMenu,cleanTownMap,packPopup,waitlistPopup,kitchen4Popup,adultPanel,teacherPanel,kid,listenButton} from './components/flow.js';
 import {readAloud,stopReading} from './game/narration.js';
 import {ui,pausePanel,exitPanel,comingPanel,insufficientPanel,coinPanel,teachersPanel,awardLockedPanel,howtoScreen,achievementPanel,progressPanel,settingsPanel,classPanel,gatePanel,coinsAddedPanel,toast} from './components/overhaul.js';
 import {stopMusic} from './game/audio.js';
@@ -252,8 +252,9 @@ function handle(e) {
     case 'progress': openModal(progressPanel(progress)); break;
     case 'achievements': openModal(achievementPanel(progress)); break;
     case 'coming-soon': openModal(comingPanel()); break;
+    case 'kitchen4': openModal(kitchen4Popup()); break;
     case 'ceremony': if (modal.open) modal.close(); if (progress.completed.includes(2)) { screen = 'ending'; endingStep = 0; state = null; render(); focus('h1'); } else openModal(awardLockedPanel()); break;
-    case 'ending-next': if (endingStep < 3) pageTurn(() => { endingStep++; render(); focus('h1'); }); else openMap(); break;
+    case 'ending-next': if (endingStep < 3) pageTurn(() => { endingStep++; render(); focus('h1'); if (endingStep === 3) setTimeout(() => { if (screen === 'ending' && endingStep === 3 && !modal.open) openModal(kitchen4Popup()); }, 1600); }); else openMap(); break;
     case 'level-retry': startLevel(levelInfo?.level ?? 0); break;
     case 'restart-current': if (modal.open) modal.close(); startLevel(state?.level ?? 0); break;
     case 'retry': state = {...retry(state),guided:true}; render(); main.querySelector('.screen')?.classList.add('back-to-game'); focus('#item-title'); break;

@@ -1440,3 +1440,58 @@ dialog.pz-modal[open] .pz-panel.wl-in { animation: wl-in .6s cubic-bezier(.3,1.5
 @keyframes page-out { to { transform: translateX(-18%) rotate(-2deg); opacity: 0; } }
 @keyframes page-in { from { transform: translateX(18%) rotate(2deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .page-out, .page-in, .page-in * { animation: none !important; } }
+
+/* Hats re-anchored to each pose's measured head (Nov 25) */
+.dressed-rocco.pose-cheer.hat-classic .avatar-rig .accessory-hat, .dressed-rocco.pose-cheer.hat-blue .avatar-rig .accessory-hat { left: 27.7%; width: 42.1%; top: 1.2%; height: 38.8%; transform: none; }
+.dressed-rocco.pose-cheer.hat-rainbow .avatar-rig .accessory-hat { left: 20.4%; width: 58.6%; top: -20.2%; height: 57.5%; transform: none; }
+.dressed-rocco.pose-cheer.hat-tiara .avatar-rig .accessory-hat { left: 30.9%; width: 33.0%; top: -0.5%; height: 32.3%; transform: none; }
+.dressed-rocco.pose-cheer.hat-princess .avatar-rig .accessory-hat { left: 16.0%; width: 56.8%; top: -17.6%; height: 55.6%; transform: none; }
+.dressed-rocco.pose-medal.hat-classic .avatar-rig .accessory-hat, .dressed-rocco.pose-medal.hat-blue .avatar-rig .accessory-hat { left: 34.8%; width: 44.8%; top: -1.4%; height: 34.8%; transform: none; }
+.dressed-rocco.pose-medal.hat-rainbow .avatar-rig .accessory-hat { left: 27.0%; width: 62.3%; top: -20.7%; height: 51.7%; transform: none; }
+.dressed-rocco.pose-medal.hat-tiara .avatar-rig .accessory-hat { left: 38.2%; width: 35.1%; top: -3.0%; height: 29.0%; transform: none; }
+.dressed-rocco.pose-medal.hat-princess .avatar-rig .accessory-hat { left: 22.4%; width: 60.4%; top: -18.3%; height: 50.0%; transform: none; }
+.dressed-rocco.pose-base.back-wings .avatar-rig .accessory-back { left: -33.0%; }
+.dressed-rocco.pose-cheer.back-wings .avatar-rig .accessory-back { left: -37.8%; }
+.dressed-rocco.pose-medal.back-wings .avatar-rig .accessory-back { left: -29.3%; }
+.dressed-rocco.back-heart .avatar-rig .accessory-back { z-index: 1 !important; transform: none !important; object-fit: contain; }
+.dressed-rocco.pose-base.back-heart .avatar-rig .accessory-back { left: 32.5%; top: 47%; width: 44%; height: 30%; }
+.dressed-rocco.pose-think.back-heart .avatar-rig .accessory-back { left: 31.0%; top: 50%; width: 42%; height: 30%; }
+.dressed-rocco.pose-cheer.back-heart .avatar-rig .accessory-back { left: 28.0%; top: 50%; width: 44%; height: 30%; }
+.dressed-rocco.pose-medal.back-heart .avatar-rig .accessory-back { left: 29.0%; top: 44%; width: 46%; height: 26%; }
+/* heart backpack: worn on the back, peeking out past his shoulder */
+.dressed-rocco.pose-base.back-heart .avatar-rig .accessory-back { left: 51.0%; top: 38%; width: 34%; height: 30%; transform: rotate(8deg) !important; }
+.dressed-rocco.pose-think.back-heart .avatar-rig .accessory-back { left: 49.0%; top: 40%; width: 34%; height: 30%; transform: rotate(8deg) !important; }
+.dressed-rocco.pose-cheer.back-heart .avatar-rig .accessory-back { left: 47.0%; top: 40%; width: 34%; height: 30%; transform: rotate(8deg) !important; }
+.dressed-rocco.pose-medal.back-heart .avatar-rig .accessory-back { left: 53.0%; top: 36%; width: 34%; height: 26%; transform: rotate(8deg) !important; }
+/* heart backpack v3: big and centred behind him so it peeks out on both sides, like it is on his back */
+.dressed-rocco.pose-base.back-heart .avatar-rig .accessory-back { left: 12.5%; top: 36%; width: 84%; height: 46%; transform: none !important; }
+.dressed-rocco.pose-think.back-heart .avatar-rig .accessory-back { left: 10.0%; top: 40%; width: 80%; height: 44%; transform: none !important; }
+.dressed-rocco.pose-cheer.back-heart .avatar-rig .accessory-back { left: 9.0%; top: 40%; width: 82%; height: 44%; transform: none !important; }
+.dressed-rocco.pose-medal.back-heart .avatar-rig .accessory-back { left: 12.0%; top: 36%; width: 84%; height: 40%; transform: none !important; }
+/* heart backpack v4: on his back, poking out past his side behind the arm */
+.dressed-rocco.pose-base.back-heart .avatar-rig .accessory-back { left: 52.0%; top: 30.0%; width: 56%; height: 56%; transform: rotate(10deg) !important; }
+.dressed-rocco.pose-think.back-heart .avatar-rig .accessory-back { left: 49.0%; top: 35.0%; width: 54%; height: 54%; transform: rotate(10deg) !important; }
+.dressed-rocco.pose-cheer.back-heart .avatar-rig .accessory-back { left: 49.0%; top: 35.0%; width: 54%; height: 54%; transform: rotate(10deg) !important; }
+.dressed-rocco.pose-medal.back-heart .avatar-rig .accessory-back { left: 56.0%; top: 31.0%; width: 48%; height: 48%; transform: rotate(10deg) !important; }
+
+/* ===== Nov 25 (b) ===== */
+/* Correct screen: sentence fills the bubble */
+.fb3 .fb-bubble { padding: 2.2cqw 3.4cqw 5cqw 3.6cqw; }
+.fb3 .fb-bubble p { font-size: 5.6cqw; line-height: 1.08; }
+.fb3 .fb-bubble.long p { font-size: 5cqw; }
+.fb3 .fb-bubble.xlong p { font-size: 4.4cqw; }
+/* Results: bigger Rocco (torso up), bigger banner */
+.rs2 .rs-rocco { left: -3%; width: 58%; height: 104%; bottom: -28%; }
+.rs2.not-passed .rs-rocco { width: 56%; height: 98%; bottom: -26%; }
+.rs2 .rs-banner { left: 16%; width: 68%; height: 22%; top: 1.5%; }
+.rs2 .rs-banner .banner-almost { position: static; width: 100%; height: 100%; object-fit: contain; transform: none; }
+.rs2 .rs-right { top: 24%; }
+/* Consequence: Ms Hazel bigger and further into frame; "Not quite!" sticker on the scene */
+.consequence-dialog.cq2 { grid-template-columns: 26% 1fr 23%; }
+.cq2 .manager-reaction { left: .5%; width: 26%; height: 255%; bottom: -78%; }
+.consequence-screen { position: relative; }
+.cq-notquite { position: absolute; left: 50%; top: 2.5%; width: 34%; transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 .5cqw .6cqw #0003); animation: cq-sticker 3.2s cubic-bezier(.3,1.6,.5,1) .3s both; pointer-events: none; }
+@keyframes cq-sticker { 0% { transform: translateX(-50%) scale(.2) rotate(-10deg); opacity: 0; } 12% { transform: translateX(-50%) scale(1) rotate(-3deg); opacity: 1; } 80% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-3deg); } 100% { opacity: 0; transform: translateX(-50%) translateY(-40%) scale(.9) rotate(-3deg); } }
+/* Kitchen + Back to Home popups */
+.ac-k4 .pz-ctl img, .pz-p-home2 .pz-ctl img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@media (prefers-reduced-motion: reduce) { .cq-notquite { animation: none; } }

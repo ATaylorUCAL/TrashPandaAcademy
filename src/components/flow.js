@@ -55,7 +55,7 @@ export function cleanTownMap(progress, wallet, hud) {
     const open = unlocked(progress, i), cleared = progress.completed.includes(i), n = cleared ? stageStars(progress.best[i], s.ids.length) : 0;
     return `<button class="ac-node ${open ? '' : 'locked'}" style="${box(NODES[i])}" data-level="${i}" ${open ? '' : 'aria-disabled="true"'} aria-label="Level ${i + 1}: ${s.name}${open ? (cleared ? `, ${n} of 3 stars` : ', ready to play') : ', locked. Finish the level before it.'}">${img(`node${i + 1}_${open ? n : 'locked'}.webp`)}</button>`;
   }).join('');
-  const soon = SOON.map(([x, y], i) => `<button class="ac-hit" style="${box([x - 3.4, y - 6, 6.8, 11])}" data-action="coming-soon" aria-label="Level ${i + 4}: coming soon"></button>`).join('');
+  const soon = SOON.map(([x, y], i) => `<button class="ac-hit" style="${box([x - 3.4, y - 6, 6.8, 11])}" data-action="${i === 0 ? 'kitchen4' : 'coming-soon'}" aria-label="Level ${i + 4}: coming soon"></button>`).join('');
   return `<section class="screen clean-town-map" aria-label="Clean Town level map">
   ${img(done ? 'map-open.webp' : 'map-locked.webp', '', 'ac-bg')}
   <h1 class="sr-only" tabindex="-1">Clean Town level map</h1>
@@ -71,7 +71,9 @@ export function cleanTownMap(progress, wallet, hud) {
 }
 
 /* Coming-soon pack popups (Kitchen Safety, Street Smart). Notify Me is a demo: nothing is sent. */
-const POPS = { // Nov 24 popup art (cut out of its background); buttons are separate layers
+const POPS = {
+  kitchen4: {name: 'Recycling Rocco’s Kitchen'},
+  // Nov 24 popup art (cut out of its background); buttons are separate layers
   kitchen: {ar: 1.4177, x: [86.5, 21, 9, 13.7], notify: [35, 81, 30, 12.4], name: 'Kitchen Safety', line: 'Learn safe kitchen habits and cook with confidence! Coming soon.'},
   online: {ar: 1.4363, x: [87.5, 10, 9, 13.9], notify: [30, 78, 40, 14.7], name: 'Online Safety', line: 'Make smart choices online and learn how to stay safe on the internet! Coming soon.'},
   street: {ar: 1.3964, x: [89.5, 2.5, 9, 13.4], notify: [31, 79, 38, 14.9], name: 'Street Safety', line: 'Practice road safety and learn how to stay safe around traffic! Coming soon.'},
@@ -94,5 +96,14 @@ export function waitlistPopup(id) {
   return `<section class="pz-panel ac-pop ac-waitlist" style="--ar:1.1092;--f:.5" role="document" aria-label="You’re on the list">
   <h2 id="modal-title" class="sr-only">You’re on the list for ${p.name}! We’ll let you know as soon as this adventure is ready. (Demo only: nothing is sent.)</h2>${img('waitlist-base.webp', '', 'pz-base')}<div class="wl-burst" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
   <button class="pz-ctl" style="${box([33, 87.1, 34, 12.9])}" data-action="close" aria-label="Got it">${img('btn-got-it.webp')}</button>
+</section>`;
+}
+
+/* Level 4: Recycling Rocco's Kitchen, coming soon (map level 4 + after the ending story). Notify Me runs the waitlist sequence. */
+export function kitchen4Popup() {
+  return `<section class="pz-panel ac-pop ac-k4" style="--ar:1.5133;--f:.64" role="document" aria-label="Level 4: Recycling Rocco’s Kitchen, coming soon">
+  <h2 id="modal-title" class="sr-only">Level 4: Recycling Rocco’s Kitchen. Coming soon!</h2>${img('kitchen4-base.webp', '', 'pz-base')}
+  <button class="pz-ctl" style="${box([33.5, 74.5, 33, 13.9])}" data-notify="kitchen4" aria-label="Notify me when Recycling Rocco’s Kitchen is ready">${img('kitchen4-notify.webp')}</button>
+  <button class="pz-ctl pz-x" style="${box([87.5, 25, 9, 13.9])}" data-action="close" aria-label="Close">${img('kitchen4-x.webp')}</button>
 </section>`;
 }

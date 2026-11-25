@@ -57,11 +57,13 @@ export function pausePanel() {
 }
 
 export function exitPanel() {
-  const f = 'Back_to_Home_Popup__';
-  // New art: buttons are baked in, so these are invisible tap zones over them.
-  return panel('home', 'Back to Home? This attempt will start over. Earned badges and coins stay saved.',
-    `<button class="pz-ctl pz-hot" style="${pos(14.1, 77.2, 29.2, 13.8)}" data-action="close" aria-label="Stay here"></button>` +
-    `<button class="pz-ctl pz-hot" style="${pos(45.9, 76.7, 38.4, 14.7)}" data-action="home" aria-label="Back to home"></button>`);
+  const A2 = 'public/assets/academy/', im = f => `<img src="${A2}${f}.webp" alt="" draggable="false">`;
+  return `<section class="pz-panel pz-p-home2" style="--ar:1.5088;--f:.72" role="document" aria-label="Back to Home? This attempt will start over. Earned badges and coins stay saved.">
+  <h2 id="modal-title" class="sr-only">Back to Home? This attempt will start over. Earned badges and coins stay saved.</h2>${im('home-base').replace('<img','<img class="pz-base"')}
+  <button class="pz-ctl" style="${pos(15.5, 68.5, 28.5, 18)}" data-action="close" aria-label="Cancel, keep playing">${im('home-cancel')}</button>
+  <button class="pz-ctl" style="${pos(46.5, 70, 39.5, 16)}" data-action="home" aria-label="Yes, back to home">${im('home-yes')}</button>
+  <button class="pz-ctl pz-x" style="${pos(85.5, 27, 9.5, 14.5)}" data-action="close" aria-label="Close">${im('home-x')}</button>
+</section>`;
 }
 
 export function comingPanel() {

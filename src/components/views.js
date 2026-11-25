@@ -126,7 +126,7 @@ const roccoPose = (outfit, pose, fallback, alt, cls) => {
 
 export function feedback(s, practice, outfit) {
   const q = s.items[s.index], correct = s.lastAttempt.correct, earned = s.lastAttempt.earned;
-  const tag = correct ? `${A}tag-correct.png` : art('ui/tag-not-quite.png');
+  const tag = correct ? `${A}tag-correct.png` : 'public/assets/academy/banner-notquite.webp';
   const listen = '<button class="fb-listen art-listen" data-action="listen" aria-label="Hear this again"><img src="public/assets/academy/btn-speaker.webp" alt="" draggable="false"></button>';
   // Layout (Anaya's Nov 13 reference): "Correct!" on top, Rocco left, big speech bubble right, chips above it, Next below.
   const layout = (cls, label, tagSrc, tagAlt, chips, text, action, why = true, extra = '') => `<section class="screen feedback-screen fb3 ${cls}" aria-label="${label}">
@@ -135,7 +135,7 @@ export function feedback(s, practice, outfit) {
   ${correct ? roccoPose(outfit, 'cheer', 'rocco-cheer.png', 'Rocco celebrating', 'fb-rocco') : picture('rocco-oops.png', 'Rocco encouraging you', 'fb-rocco')}
   <div class="fb-right">
     <div class="fb-chips">${chips}</div>
-    <div class="fb-bubble" id="feedback" tabindex="-1" aria-label="Rocco says"><p>${text}</p></div>${listen}
+    <div class="fb-bubble ${text.replace(/<[^>]+>/g, '').length > 44 ? 'xlong' : text.length > 35 ? 'long' : ''}" id="feedback" tabindex="-1" aria-label="Rocco says"><p>${text}</p></div>${listen}
     <div class="fb-next">${action}</div>
     ${why ? '<button class="fb-why" data-action="adult-detail">For grown-ups · Why?</button>' : ''}
   </div>
@@ -152,7 +152,7 @@ const learnButtons = (missed) => `<div class="learn-actions">${missed ? '<button
 const starsRow = stars => `<div class="results-stars" role="img" aria-label="${stars} of 3 stars">${[0, 1, 2].map(i => `<img src="${A}gold-star.webp" alt="" class="${i < stars ? '' : 'dim'}">`).join('')}</div>`;
 const banner = (stars, perfect) => stars >= 2
   ? `<img class="results-tag" src="${A}tag-great.png" alt="${perfect ? 'Perfect!' : 'Great job!'}">${perfect ? '<div class="stamp perfect-stamp" aria-hidden="true">PERFECT!</div>' : ''}`
-  : `<div class="text-banner" role="img" aria-label="Almost there!">Almost there!</div>`;
+  : `<img class="results-tag banner-almost" src="public/assets/academy/banner-almost.webp" alt="Almost there!" draggable="false">`;
 
 /* Practice rounds (missed items only). */
 export function results(s, practice, best, coinsEarned = 0, outfit) {
