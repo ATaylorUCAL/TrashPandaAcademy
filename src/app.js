@@ -217,7 +217,11 @@ function handle(e) {
     case 'tutorial': showTutorial(); break;
     case 'tutorial-done': store.set('tpa-tutorial-v2','1'); state=null; openMap(); break;
     case 'adult-detail':{const q=state?.items[state.index];if(q)openModal(`<h2 id="modal-title">${q.title}</h2><p>${q.explanation}</p><button class="text-button" data-link="${q.id}">City of Calgary source ↗</button>`);break;}
-    case 'start': { const fromMap = screen === 'map'; screen = 'packs'; state = null; render(); if (fromMap) main.querySelector('.hub')?.classList.add('hub-return'); focus('h1'); break; }
+    case 'start': {
+      const from = screen, go = () => { screen = 'packs'; state = null; render(); main.querySelector('.hub')?.classList.add(from === 'map' ? 'hub-return' : 'hub-arrive'); focus('h1'); };
+      const home = from === 'home' && main.querySelector('.home-screen');
+      if (home && !matchMedia('(prefers-reduced-motion: reduce)').matches) { home.classList.add('home-leave'); setTimeout(go, 520); } else go();
+      break; }
     case 'replay': case 'level-next': openMap(); break;
     case 'map': if (modal.open) modal.close(); openMap(); break;
     case 'progress': openModal(progressPanel(progress)); break;

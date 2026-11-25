@@ -90,9 +90,9 @@ export function packPopup(id, notified = false) {
 /* Notify Me -> waitlist confirmation popup. Placeholder art until the Waitlist Confirmation base is saved; the X is its real button. */
 export function waitlistPopup(id) {
   const p = POPS[id] || POPS.kitchen;
-  return `<section class="pz-panel ac-pop ac-waitlist" style="--ar:2.4157;--f:.62" role="document" aria-label="You’re on the list">
-  <h2 id="modal-title" class="sr-only">You’re on the list for ${p.name}! Demo only: nothing is sent.</h2>${img('waitlist-base.webp', '', 'pz-base')}
-  <button class="pz-ctl" style="${box([32, 70.3, 36, 29.7])}" data-action="close" aria-label="Got it">${img('btn-got-it.webp')}</button>
-  <button class="pz-ctl pz-x" style="${box([91, -12, 8.5, 21])}" data-action="close" aria-label="Close">${img('waitlist-x.webp')}</button>
+  return `<section class="pz-panel ac-pop ac-waitlist" style="--ar:1.1092;--f:.5" role="document" aria-label="You’re on the list">
+  <h2 id="modal-title" class="sr-only">You’re on the list for ${p.name}! We’ll let you know as soon as this adventure is ready. (Demo only: nothing is sent.)</h2>${img('waitlist-base.webp', '', 'pz-base')}
+  <button class="pz-ctl" style="${box([33, 87.1, 34, 12.9])}" data-action="close" aria-label="Got it">${img('btn-got-it.webp')}</button>
+  <button class="pz-ctl pz-x" style="${box([86.5, 21, 9.5, 10.8])}" data-action="close" aria-label="Close">${img('waitlist-x.webp')}</button>
 </section>`;
 }

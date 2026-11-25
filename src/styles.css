@@ -1237,3 +1237,47 @@ main:has(.consequence-screen) { width: min(1200px, 100%, calc((100svh - 16px) * 
 .consequence-dialog.cq2 { z-index: 2; grid-template-columns: 21% 1fr 23%; }
 .cq2 .manager-reaction { left: 1.5%; width: 19.5%; height: 175%; bottom: 3%; }
 .cq2 .cq-text .sorting-rule { font-size: 2.6cqw !important; }
+
+/* ===== Hub: closet moves to the top-right nav, away from Online Safety ===== */
+.hub .ac-closet { right: 2.3%; top: 12.6%; bottom: auto; width: 5.4%; }
+
+/* ===== Home -> Choose an Adventure transition ===== */
+.home-screen.home-leave .home-play { animation: home-press .52s cubic-bezier(.3,0,.6,1) forwards !important; }
+.home-screen.home-leave .home-logo { animation: home-logo-out .5s cubic-bezier(.5,0,.8,.3) forwards !important; }
+.home-screen.home-leave .home-opener { animation: home-rocco-out .5s cubic-bezier(.5,0,.8,.3) forwards !important; }
+.home-screen.home-leave::after { content: ''; position: absolute; inset: 0; background: #fff; z-index: 30; pointer-events: none; animation: hub-flash .52s ease-in forwards; }
+@keyframes home-press { 0% { transform: scale(1); } 25% { transform: scale(.9); } 55% { transform: scale(1.12); } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes home-logo-out { to { transform: translateY(-140%) scale(.9); opacity: 0; } }
+@keyframes home-rocco-out { 20% { transform: translateY(-6%); } 100% { transform: translateY(70%) scale(.9); opacity: 0; } }
+.hub.hub-arrive { animation: hub-arrive .55s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes hub-arrive { from { opacity: 0; transform: scale(1.1); filter: brightness(1.7); } }
+
+/* ===== Correct screen: bigger banner, bigger lower Rocco, text fills the bubble, everything tweens in ===== */
+.fb3 .fb-tag { left: 16%; width: 68%; top: 1%; height: 23%; animation: fb-tag-in .6s cubic-bezier(.3,1.6,.5,1) both, fb-bob 3.2s ease-in-out 1.2s infinite; }
+.fb3 .fb-rocco { left: -2%; width: 56%; height: 92%; bottom: -11%; transform-origin: 50% 100%; animation: fb-rocco-in .7s cubic-bezier(.3,1.4,.5,1) .1s both, fb-rocco-bob 2.6s ease-in-out 1s infinite; }
+.fb3 .fb-chips { top: 24.5%; height: 8.5%; animation: fb-chips-life 3s ease-in-out .35s both; }
+.fb3 .fb-chips .reward-chips { animation: none; }
+.fb3 .fb-bubble { left: 50%; top: 26.5%; width: 44.5%; padding: 2cqw 3.4cqw 6.6cqw 4.4cqw; transform-origin: 8% 92%; animation: fb-bubble-in .5s cubic-bezier(.3,1.5,.5,1) .3s both; }
+.fb3 .fb-bubble p { font-size: 5.3cqw; line-height: 1.1; animation: fb-text-in .4s ease-out .65s both; }
+.fb3 .fb-next { left: 54.5%; width: 35%; top: 79.5%; animation: fb-next-in .5s cubic-bezier(.3,1.5,.5,1) .85s both, home-play-idle 2.8s ease-in-out 2.2s infinite; }
+.fb3 .fb-listen.art-listen { animation: fb-pop .4s cubic-bezier(.3,1.6,.5,1) .5s both; }
+@keyframes fb-tag-in { from { transform: scale(.2) rotate(-8deg); opacity: 0; } }
+@keyframes fb-bob { 50% { transform: translateY(-3%) rotate(-.6deg); } }
+@keyframes fb-rocco-in { from { transform: translateY(30%) scale(.9); opacity: 0; } }
+@keyframes fb-rocco-bob { 50% { transform: translateY(-1.5%) rotate(1deg); } }
+@keyframes fb-bubble-in { from { transform: scale(.25); opacity: 0; } }
+@keyframes fb-text-in { from { transform: translateY(12%); opacity: 0; } }
+@keyframes fb-next-in { from { transform: translateY(40%); opacity: 0; } }
+@keyframes fb-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes fb-chips-life {
+  0% { transform: scale(.3); opacity: 0; }
+  10% { transform: scale(1.12); opacity: 1; }
+  16% { transform: scale(1); opacity: 1; }
+  78% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-70%) scale(.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb3 .fb-tag, .fb3 .fb-rocco, .fb3 .fb-bubble, .fb3 .fb-bubble p, .fb3 .fb-next, .fb3 .fb-listen.art-listen, .hub.hub-arrive, .home-screen.home-leave * { animation: none !important; }
+  .fb3 .fb-chips { animation: none; }
+}
+.fb3 .fb-chips { z-index: 7; top: 23.5%; }
