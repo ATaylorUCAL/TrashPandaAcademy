@@ -232,7 +232,7 @@ function handle(e) {
   if (d.buy) {
     const id = d.buy;
     if (canBuy(wallet, id)) { wallet = buy(wallet, id); saveWallet(); outfit = selectAccessory(outfit, id); saveOutfit(); render(); announce('Bought and equipped.'); focus(`[data-accessory="${id}"]`); }
-    else openModal(`<h2 id="modal-title">Keep sorting!</h2><p>This costs ${prices[id]} coins.</p><p>You have ${wallet.coins} coins.</p><p>Play again to earn more.</p><button class="pink-button" data-action="map">Let’s play!</button>`);
+    else openModal(insufficientPanel(prices[id], wallet.coins));
     return;
   }
   if (d.pack) return;

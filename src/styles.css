@@ -1495,3 +1495,18 @@ dialog.pz-modal[open] .pz-panel.wl-in { animation: wl-in .6s cubic-bezier(.3,1.5
 /* Kitchen + Back to Home popups */
 .ac-k4 .pz-ctl img, .pz-p-home2 .pz-ctl img { width: 100%; height: 100%; object-fit: contain; display: block; }
 @media (prefers-reduced-motion: reduce) { .cq-notquite { animation: none; } }
+
+/* Nov 25 — hats re-seated: the tiara sits bigger and nestled into the fur, the party hat is smaller with a playful tilt. Each pose keeps its seat point. */
+.dressed-rocco.hat-tiara .avatar-rig .accessory-hat { left: 30.1%; width: 43.9%; top: -15.1%; height: 42.7%; transform: none; transform-origin: 50% 65%; }
+.dressed-rocco.hat-princess .avatar-rig .accessory-hat { left: 22.4%; width: 52.7%; top: -22.5%; height: 51.3%; transform: rotate(-6deg); transform-origin: 50% 74%; }
+.dressed-rocco.pose-think.hat-tiara .avatar-rig .accessory-hat { left: 28.3%; width: 41.5%; top: -7.5%; height: 43.5%; transform: rotate(-12deg); transform-origin: 50% 65%; }
+.dressed-rocco.pose-think.hat-princess .avatar-rig .accessory-hat { left: 22.9%; width: 49.3%; top: -16.4%; height: 51.7%; transform: rotate(-12deg); transform-origin: 50% 74%; }
+.dressed-rocco.pose-cheer.hat-tiara .avatar-rig .accessory-hat { left: 27.3%; width: 40.3%; top: -3.1%; height: 39.2%; transform: none; transform-origin: 50% 65%; }
+.dressed-rocco.pose-cheer.hat-princess .avatar-rig .accessory-hat { left: 20.3%; width: 48.3%; top: -10.0%; height: 47.0%; transform: rotate(-6deg); transform-origin: 50% 74%; }
+.dressed-rocco.pose-medal.hat-tiara .avatar-rig .accessory-hat { left: 37.6%; width: 36.4%; top: -5.2%; height: 35.4%; transform: none; transform-origin: 50% 65%; }
+.dressed-rocco.pose-medal.hat-princess .avatar-rig .accessory-hat { left: 30.8%; width: 43.7%; top: -11.5%; height: 42.5%; transform: rotate(-6deg); transform-origin: 50% 74%; }
+
+/* Nov 25 — Keep sorting! (not enough coins) popup. The buttons are baked into the base art and the live
+   buttons sit exactly on top, so a press darkens instead of shrinking (no double edge peeks out). */
+.pz-p-coins .pz-coin-line { justify-content: flex-start; text-align: left; font: 800 2.55cqw/1 var(--display); color: #440d67; white-space: nowrap; }
+.pz-p-coins .pz-ctl:active:not(:disabled) { transform: none; filter: brightness(.9); }

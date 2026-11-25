@@ -80,10 +80,15 @@ export function retryPanel(showAd = true) {
 }
 
 export function insufficientPanel(cost, coins) {
-  const f = 'Not_Enough_Coins_Popup__';
-  return panel('broke', `Not enough coins. This costs ${cost} coins and you have ${coins}. Sort more items to earn coins.`,
-    text([45, 40.6, 9.8, 7.6], `<b>${cost}</b>`, 'pz-chip') + text([82.5, 40.6, 11.3, 7.6], `<b>${coins}</b>`, 'pz-chip') +
-    control(f + 'Button_Keep_Sorting', 'Keep sorting', 'map', [44.8, 66.5, 31.3, 14.6]));
+  const A2 = 'public/assets/academy/', im = f => `<img src="${A2}${f}.webp" alt="" draggable="false">`;
+  const label = `Keep sorting! This costs ${cost} coins. You have ${coins} coins. Play again to earn more.`;
+  return `<section class="pz-panel pz-p-coins" style="--ar:${(1578 / 940).toFixed(4)};--f:.74" role="document" aria-label="${esc(label)}">
+  <h2 id="modal-title" class="sr-only">${esc(label)}</h2>${im('coins-base').replace('<img', '<img class="pz-base"')}
+  <div class="pz-text pz-coin-line" style="${pos(50.05, 35.4, 35, 9.5)}">This costs ${cost} coins.</div>
+  <div class="pz-text pz-coin-line" style="${pos(50.05, 47.3, 35, 9.5)}">You have ${coins} coins.</div>
+  <button class="pz-ctl" style="${pos(34.54, 74.57, 35.74, 18.3)}" data-action="map" aria-label="Let’s play">${im('coins-play')}</button>
+  <button class="pz-ctl pz-x" style="${pos(87.9, 13.3, 10.01, 17.02)}" data-action="close" aria-label="Close">${im('coins-x')}</button>
+</section>`;
 }
 
 export function coinPanel(wallet) {
