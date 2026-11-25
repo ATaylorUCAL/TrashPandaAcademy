@@ -179,16 +179,36 @@ export function achievementPanel(p) {
 
 /* ------------------------------------------------------------ Classroom demo (presentation only, ranked by points) */
 const board = [['SunnyFox', '🦊', 1600], ['BravePenguin', '🐧', 1500], ['CleverBunny', '🐰', 1400], ['KindBear', '🐻', 1300], ['SteadyKoala', '🐨', 1200]];
+/* Clean popup shell (no baked title art) for flows that need their own content: classroom setup, grown-ups info. */
+export function shellPanel(id, title, body, {ar = 1.42, f = .72, label = title} = {}) {
+  return `<section class="pz-panel tp-shell tp-${id}" style="--ar:${ar};--f:${f}" role="document" aria-label="${esc(label)}">
+  <h2 id="modal-title" class="sr-only">${esc(label)}</h2>
+  <div class="tp-frame">${body}</div>
+  <div class="tp-ribbon" aria-hidden="true">${title}</div>
+  <img class="tp-rocco" src="public/assets/brand/rocco-home-pink.webp" alt="" draggable="false">
+  <button class="pz-ctl tp-x" data-action="close" aria-label="Close"><img src="public/assets/academy/pop2-x.webp" alt="" draggable="false"></button>
+</section>`;
+}
+
+/* Classroom demo: three setup steps in a clean popup; the leaderboard only appears after the last step. */
 export function classPanel(step = 0) {
+  if (step >= 3) {
+    const nav = `<div class="pz-steps" style="${pos(40, 89.2, 46, 7)}"><button class="pz-step-next" data-class-step="0">↺ Replay demo</button></div>`;
+    return panel('class', 'Teacher leaderboard: class rankings by points. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]} points`).join('; '),
+      board.map((b, i) => `<span class="pz-lb-pts" style="${pos(80.6, [41.3, 50.8, 60.5, 70.2, 79.8][i], 9.4, 3.2)}">${b[2]} pts</span>`).join('') + `<span class="pz-demo-tag" style="${pos(7, 90.6, 17, 3.6)}">Demo only · not live</span>` + nav);
+  }
   const steps = [
-    `<div class="pz-class-card"><small>Step 1 · Teacher</small><h3>Share your class code</h3><div class="pz-code" aria-label="Class code R O C C O 1 0 1">ROCCO-101</div><p>Put it on the board. Students open Trash Panda Academy on their own device and type the code in.</p></div>`,
-    `<div class="pz-class-card"><small>Step 2 · Each student</small><h3>Enter the code</h3><div class="pz-phone"><span class="pz-input">ROCCO-101</span><button class="pz-join" data-class-step="2">Join ▸</button></div><p>Everyone gets a fun codename, like <b>🦊 SunnyFox</b>, so no real names are shared. The class plays all three levels, then the teacher sees the rankings.</p></div>`,
-    '',
+    ['Step 1 · Teacher', 'Share your class code', '<div class="pz-code" aria-label="Class code R O C C O 1 0 1">ROCCO-101</div>', 'Put it on the board. Students open Trash Panda Academy on their own device.'],
+    ['Step 2 · Each student', 'Enter the code', '<div class="pz-phone"><span class="pz-input">ROCCO-101</span><span class="pz-join">Join ▸</span></div>', 'Everyone gets a fun codename, like <b>🦊 SunnyFox</b>, so no real names are shared.'],
+    ['Step 3 · Everyone', 'Play Clean Town', '<div class="tp-play-row" aria-hidden="true"><span>♻️</span><span>🍎</span><span>🗑️</span></div>', 'Students sort through all three levels. Their points add up on the class leaderboard.'],
   ];
-  const nav = `<div class="pz-steps" style="${pos(40, 89.2, 46, 7)}">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}` +
-    (step < 2 ? `<button class="pz-step-next pz-step-art" data-class-step="${step + 1}" aria-label="${step ? 'See leaderboard' : 'Next'}"><img src="public/assets/production/new/Button_Next.webp" alt="" draggable="false"></button>` : `<button class="pz-step-next" data-class-step="0">↺ Replay demo</button>`) + `</div>`;
-  return panel('class', step < 2 ? 'Classroom demo: ' + ['share your class code', 'students enter the code'][step] : 'Teacher leaderboard: class rankings by points. ' + board.map((b, i) => `${i + 1}. ${b[0]}, 3 of 3 levels, ${b[2]} points`).join('; '),
-    (step === 2 ? board.map((b, i) => `<span class="pz-lb-pts" style="${pos(80.6, [41.3, 50.8, 60.5, 70.2, 79.8][i], 9.4, 3.2)}">${b[2]} pts</span>`).join('') : '') + (step < 2 ? `<div class="pz-class-cover" style="${pos(30.4, 18.6, 66, 69.4)}">${steps[step]}</div>` : '') + `<span class="pz-demo-tag" style="${pos(7, 90.6, 17, 3.6)}">Demo only · not live</span>` + nav);
+  const [small, h, art, p] = steps[step];
+  const next = step < 2
+    ? `<button class="pz-step-next pz-step-art" data-class-step="${step + 1}" aria-label="Next"><img src="public/assets/production/new/Button_Next.webp" alt="" draggable="false"></button>`
+    : `<button class="pz-step-next tp-see" data-class-step="3">🏆 See the leaderboard</button>`;
+  return shellPanel('class', 'Classroom Setup', `<div class="tp-step" data-step="${step}"><small>${small}</small><h3>${h}</h3>${art}<p>${p}</p></div>
+    <div class="tp-nav"><div class="tp-dots">${[0, 1, 2].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>${next}</div>
+    <span class="tp-demo">Demo only · not live</span>`, {label: `Classroom demo, step ${step + 1} of 3: ${h}`});
 }
 
 /* ------------------------------------------------------------ Achievement toast */
