@@ -4,7 +4,7 @@
 
 Built for **ENTI 333: Generative AI and Prompting** (Haskayne School of Business, University of Calgary, Fall 2026) as an AI-assisted software development project.
 
-**▶ Play it online:** _link added once GitHub Pages is on_
+**▶ Play it online: https://ataylorucal.github.io/TrashPandaAcademy/**
 
 ![Choose an adventure: the Academy hub](docs/screens/hub.jpg)
 
@@ -66,7 +66,7 @@ Young children already play on tablets every day. Our goal is to turn a few of t
 
 The game is plain HTML, CSS and JavaScript. There is **no build step and nothing to install**.
 
-**Online:** use the GitHub Pages link at the top.
+**Online:** https://ataylorucal.github.io/TrashPandaAcademy/ (hosted free on GitHub Pages).
 
 **Locally** (needs [Node.js](https://nodejs.org) 20 or newer):
 
