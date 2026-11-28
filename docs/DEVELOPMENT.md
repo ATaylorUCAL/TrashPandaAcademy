@@ -32,8 +32,22 @@ This file is the honest record the course asks for: what the AI tools did, what 
 - Asset consistency prefix: *"Same character and art style as the Trash Panda Academy asset sheet. Flat cartoon kids' game sticker, bold clean outlines, bright saturated colours, soft shading, no text, isolated on a transparent background, centered, square canvas."*
 - Composition brief that worked: *"Take Rocco, make him larger so his legs are cropped like the example; the Correct/Incorrect banner larger across the top; the square bubble larger underneath the banner; the Next button below. Fewer words."*
 
+## Later phases (Nov 17 to Nov 27)
+
+| Phase | What changed | Tool |
+|---|---|---|
+| Campaign | Level map, three levels with hearts and stars, coins, achievements, Award Ceremony and a four-page ending | Claude Code |
+| UI overhaul | Every screen and popup rebuilt from the product lead's layered art (separate base, buttons and text), checked with headless-browser screenshots | Claude Code |
+| Academy hub | "Choose an adventure" hub with Clean Town plus three coming-soon packs; For Parents / Teachers / Grown-ups panels and a classroom preview | Claude Code |
+| Consequence scenes | Every wrong answer shows Ms Hazel and a funny, true consequence, then the child retries with the right cart glowing | ChatGPT image generation + Claude Code |
+| Rocco's Closet | No-cap Rocco poses; hats re-anchored on every pose; coins buy outfits | ChatGPT image generation + Claude Code |
+| Voices and sound | The instructor disliked the browser's robot read-aloud and suggested ElevenLabs. All 54 unique lines were recorded with ElevenLabs voices (Gus for Rocco, Paige for Ms Hazel) and 11 sound effects were generated, all with no music. The browser voice was removed. | ElevenLabs + Claude Code |
+| Documentation | README rewritten, fresh screenshots, repo cleaned for public release | Claude Code |
+
+**A free-plan limit we hit:** ElevenLabs only lets paid accounts use Voice Library voices through the API. Instead of upgrading, the lines were generated on the ElevenLabs website, and `tools/pull.mjs` pulled them from the account history. Each take's character count was matched to its line before import, so no take landed on the wrong line.
+
 ## Still open
 
-- No-cap Rocco pose so hats fit (Closet is hidden until then).
-- Proper sprites for the sponge and floss (currently simple SVG placeholders).
-- Playtests with the target age group and the pre/post sorting check for the business case.
+- Playtests with the target age group, and a before/after sorting check for the business case.
+- The three coming-soon adventures (Kitchen Safety, Street Smart, Online Safety) and levels 4 to 10.
+- A real classroom mode (the current screens are a preview only).

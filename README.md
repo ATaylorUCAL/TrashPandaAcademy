@@ -1,78 +1,146 @@
 # Trash Panda Academy 🦝
 
-**Rocco's first day on the job.** A browser game for kids aged 7–10: help an over-confident raccoon sort 16 everyday items into Calgary's blue, green and black carts (and learn that some things go to a drop-off instead). Built for ENTI 333 (Generative AI & Prompting), Haskayne School of Business, University of Calgary, Fall 2026.
+**One world. More ways to learn.** Trash Panda Academy is a picture-first browser game for kids aged 6–10. Rocco the raccoon starts his first day on the job in Clean Town, and kids help him sort everyday items into Calgary's blue, green and black carts. Some items need a special drop-off. Every line is read aloud, so kids can play before they read well.
 
-![Home screen](docs/screens/home.png)
+Built for **ENTI 333: Generative AI and Prompting** (Haskayne School of Business, University of Calgary, Fall 2026) as an AI-assisted software development project.
 
-## Play it
+**▶ Play it online:** _link added once GitHub Pages is on_
 
-**Live:** see the link in the repo description once GitHub Pages is enabled (Settings → Pages → Deploy from branch → `main` / root). Every asset path is relative, so it works from a repo subpath with no build step.
+![Choose an adventure: the Academy hub](docs/screens/hub.jpg)
 
-**Locally** (Node 20+, no dependencies to install):
+---
+
+## Contents
+
+- [Why we built it](#why-we-built-it)
+- [What's in the game](#whats-in-the-game)
+- [Screenshots](#screenshots)
+- [Run it yourself](#run-it-yourself)
+- [How it works](#how-it-works)
+- [How we used AI](#how-we-used-ai)
+- [Accuracy, safety and privacy](#accuracy-safety-and-privacy)
+- [Team](#team)
+- [Licence and credits](#licence-and-credits)
+
+## Why we built it
+
+Young children already play on tablets every day. Our goal is to turn a few of those minutes into practice with real decisions kids face, starting with something every Calgary family deals with weekly: which cart does this go in?
+
+- **Problem:** sorting rules are confusing, they change (chip bags moved to the blue cart in October 2026), and most guides are written for adults who read.
+- **Who plays:** kids aged 6–10. **Who chooses:** parents, guardians and teachers.
+- **Our twist:** short story-driven levels, a funny consequence scene for every mistake, and full voice-over, so kids learn the *why* and not only the answer.
+- **Business model being tested:** Clean Town is free. Proposed paid adventure packs (Kitchen Safety, Street Smart, Online Safety) and a classroom offer are still hypotheses for interviews; nothing in this version charges money.
+
+## What's in the game
+
+| Part | What happens |
+|---|---|
+| **Academy hub** | Pick an adventure. **Clean Town** is playable. Kitchen Safety, Street Smart and Online Safety are shown as *coming soon* previews. |
+| **Story intro** | Three illustrated pages introduce Rocco's first day. They can be skipped or replayed. |
+| **Tutorial** | Rocco demonstrates one move: the apple core glides to the green bin. Then the child tries it, with a gentle nudge if they miss. |
+| **Level map** | A ten-stop journey. Levels 1–3 are playable (**Neighbourhood → Park → Clean Town**, 16 items in all). Completing level 3 unlocks the **Award Ceremony**; level 4 (Rocco's Kitchen) is teased as coming next. |
+| **Sorting** | Drag the item to a cart, tap a cart, or press **1 / 2 / 3** (**4** = special drop-off). Each item has a short spoken clue, and its *condition* matters (a food-covered pizza box goes somewhere different from a clean one). |
+| **Mistakes teach** | A wrong cart opens a **consequence scene**: Ms Hazel, the town manager, shows what would really happen ("Hold up, Rocco! The worms missed their lunch!") and states the rule. Then the child tries again with the right cart glowing. |
+| **Hearts and stars** | Three hearts per level. 3 stars = all right on the first try; 2 stars (60%+) unlocks the next level. Three mistakes offer a free fresh start. |
+| **Boss item** | The last item is an old tablet. It belongs in **no** cart: batteries need a drop-off trip with a grown-up. |
+| **Coins and Rocco's Closet** | 10 coins for every first-try correct sort (+20 for a new best). Spend them on hats and backpacks for Rocco and wear the badges you earn. Coins are earned only by playing and can never be bought. |
+| **Achievements** | Badges for milestones such as 10 correct sorts and 5 compost sorts. |
+| **Ending** | A four-page ending after the Award Ceremony, with a teaser for Rocco's next adventure. |
+| **Results tools** | *Practise missed items* and *Review my answers* (every rule with its City of Calgary source). |
+| **Voices and sound** | Rocco and Ms Hazel speak every line (recorded with ElevenLabs). Lines play automatically and the speaker button replays them. Short sound effects for taps, drops, right and wrong answers, coins and stars. No music. |
+| **For grown-ups** | For Parents, For Teachers and For Grown-ups panels explain what the game teaches and how it works. A **classroom preview** (class code + leaderboard) shows a planned feature; it does not connect devices or collect data. |
+| **Settings** | Sound on/off, full screen, replay the story, reset this player. |
+
+## Screenshots
+
+| | | |
+|---|---|---|
+| ![Home](docs/screens/home.jpg) | ![Story](docs/screens/story.jpg) | ![Level map](docs/screens/map.jpg) |
+| Home | Story intro | Level map |
+| ![Sorting](docs/screens/sorting.jpg) | ![Consequence](docs/screens/consequence.jpg) | ![Correct](docs/screens/correct.jpg) |
+| Sorting | A mistake: Ms Hazel's consequence scene | Correct answer |
+| ![Level complete](docs/screens/level-complete.jpg) | ![Rocco's Closet](docs/screens/closet.jpg) | ![Tutorial](docs/screens/tutorial.jpg) |
+| Level complete | Rocco's Closet | Tutorial |
+
+## Run it yourself
+
+The game is plain HTML, CSS and JavaScript. There is **no build step and nothing to install**.
+
+**Online:** use the GitHub Pages link at the top.
+
+**Locally** (needs [Node.js](https://nodejs.org) 20 or newer):
 
 ```sh
-npm start          # serves http://localhost:4180
-npm test           # 19 automated tests (engine, data, drag, closet, wallet, levels)
+npm start     # serves the game at http://localhost:4180
+npm test      # runs the 34 automated tests
 ```
 
-On a Mac you can also double-click `Start Game.command`.
+On a Mac you can also double-click **`Start Game.command`**. Any static file server works too, because every path is relative.
 
-## The game
+Best on a laptop, desktop or tablet in landscape. Phones work when turned sideways.
 
-| Screen | What happens |
-|---|---|
-| Story | First-time players get a three-panel intro (Rocco's first day → chaos → "help me!"). Skippable; replayable from Settings. |
-| How to Play | Three picture steps (pick it up, drag it to a bin, learn why) plus the three cart rules. |
-| Levels | **Neighbourhood (5) → Park (5) → Clean Town (6)**. The street starts littered and cleans up as you sort. A level card with stars appears between levels. |
-| Sorting | Drag the item to a cart, tap a cart, or press **1 / 2 / 3** (**4** = drop-off on the final level). Rocco gives a clue; the item's *condition* matters (greasy vs clean pizza box). |
-| Feedback | Correct: +100 points, Rocco cheers, one-line rule. Wrong: Rocco winces, you try the same item again (no points for the correction). |
-| Boss round | The final item is a broken tablet: it belongs in **no** cart. A "Special drop-off" option appears on the last level. |
-| Results | Score, rank, stars, best score, **Practise missed items**, **Review my answers** (every rule with its City of Calgary source). |
-| Coins & Closet | 10 coins per correct answer. Coins buy hats and backpacks for Rocco in his Closet. *(Closet entry points are hidden until the no-cap Rocco art lands.)* |
-| Coin Shop | A **demonstration** of the monetization model: three coin packs behind an "ask a grown-up" sum. Nothing is ever charged. No ads anywhere. |
-| Grown-ups | For Teachers / For Parents panels explain what the game teaches, sources, and that no data is collected. |
-
-No account, no tracking, no analytics, no live AI call. Best score, outfit and coins are saved in the browser only.
-
-## Why these rules are deterministic
-
-Waste-sorting answers must be *right*, so the game uses a hand-verified answer key (`src/data/questions.js`, audited in [docs/SOURCES.md](docs/SOURCES.md)) rather than asking a language model at runtime. Generative AI was used heavily to *build* the game (art, code, copy, docs); it is deliberately not used to *answer* inside it.
-
-## Project map
+## How it works
 
 ```text
-index.html                 App shell, settings dialog
-server.mjs                 Tiny localhost static server (port 4180)
-src/app.js                 Screen state machine, events, persistence, sound
-src/components/views.js    Every screen's markup (home, story, how-to, game, feedback, level card, results, shop, gate)
-src/components/closet.js   Rocco's Closet + dressed-avatar rendering
-src/components/ui.js       Asset path helpers
-src/game/engine.js         Pure game logic: shuffle, answer, retry, advance, rank
-src/game/drag.js           Pointer drag-and-drop with keyboard/tap fallbacks
-src/game/wallet.js         Coin economy, prices, packs, grown-up gate
-src/game/closet.js         Outfit data
-src/data/questions.js      16 items: clue, correct cart, explanation, source
-src/dev/design.js          Design mode (open ?design): drag/resize any element, export layout JSON
-src/styles.css             One stylesheet; all sizes in % / cqw of the 7:5 stage
-public/assets/production/  Sprites referenced by the game (trimmed, web-sized)
-public/assets/art/         Full web-ready art pack (backgrounds, story panels, bubbles, UI)
-tests/                     node --test suites
-docs/                      SOURCES.md, TESTING.md, DEVELOPMENT.md, ASSETS.md, screenshots
+index.html                  App shell
+server.mjs                  Tiny local static server (port 4180), only for running locally
+src/app.js                  Screen state machine, input handling, saving, voice + sound timing
+src/components/             Markup for every screen and popup (hub, map, game, consequence, closet, panels)
+src/game/engine.js          Pure game logic: shuffle, answer, retry, advance, score
+src/game/campaign.js        Levels, hearts, stars, coins, achievements
+src/game/drag.js            Pointer drag-and-drop with tap and keyboard fallbacks
+src/game/wallet.js          Coin balance and Closet prices
+src/game/narration.js       Plays the recorded Rocco / Ms Hazel line for whatever is on screen
+src/game/sfx.js             Sound effects
+src/data/questions.js       The 16 items: clue, correct cart, explanation, City of Calgary source
+src/data/consequences.js    Which consequence scene each wrong choice shows
+src/data/voice-manifest.js  Spoken line → audio file (generated by tools/voices.mjs)
+src/styles.css              One stylesheet; sizes scale with the game stage
+public/assets/              Artwork, UI sprites and audio (public/assets/audio)
+tools/voices.mjs            Lists every spoken line and generates sound effects with the ElevenLabs API
+tools/pull.mjs              Imports voice lines recorded on the ElevenLabs website from the account history
+tests/                      node:test suites (engine, campaign, level replay, drag, closet, wallet, flow + narration)
+docs/                       Sources, development log, testing notes, assets, screenshots
 ```
 
-## Edit or extend
+**Key technical choices**
 
-- **Add an item:** append to `src/data/questions.js` (clue, `bin`, explanation, source, asset). Levels are defined in `levels` at the top of `views.js`; adjust the counts to match the item total.
-- **Change scoring:** `src/game/engine.js`.
-- **Rearrange a screen:** open the game with `?design`, drag things where you want them, Export, and paste the JSON into the matching CSS block (values are percentages of the stage).
-- **Art:** `docs/ASSETS.md` has the prompts and the sprite inventory.
+- **Vanilla JavaScript ES modules, no framework.** It loads fast, runs from any static host, and AI coding tools could read and edit the whole codebase easily.
+- **Deterministic answers.** Sorting rules come from a hand-checked answer key, not a language model at runtime. A kids' learning game has to be right every time.
+- **Pre-recorded voices.** Every line was recorded once and ships as an MP3, so the game makes no API calls while kids play, works offline once loaded, and contains no API keys.
+- **Saved on the device.** Progress, coins and outfits live in the browser's localStorage. There are no accounts and no server.
+- **Tested.** `npm test` runs 34 automated tests covering scoring, retries, level unlocks, coins and prices, drag-and-drop and narration.
 
-## Team and course
+## How we used AI
 
-Trash Panda Academy was built by a six-person ENTI 333 team: product & creative, AI development, content, customer discovery, business, and documentation leads. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for how the AI tools were used and where humans overrode them.
+AI did most of the building; people made the decisions. Full log: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-This is an independent student project, **not affiliated with or endorsed by the City of Calgary**. Rules are Calgary residential rules as of the dates in `docs/SOURCES.md`.
+| Job | Tool |
+|---|---|
+| Ideation, scoping, research support, requirements | ChatGPT and Claude (chat) |
+| Characters, scenes, items and UI art | ChatGPT image generation (prompts in [docs/ASSETS.md](docs/ASSETS.md)) |
+| First playable build | ChatGPT Codex |
+| Main development: features, UI rebuilds, campaign, closet, popups, audio integration, tests, this documentation | Claude Code (agentic coding in the repository, with every change committed to git) |
+| Voices for Rocco and Ms Hazel; sound effects | ElevenLabs |
+| Fact-checking every sorting rule | People, against calgary.ca (see [docs/SOURCES.md](docs/SOURCES.md)) |
 
-## Licence
+Examples of human overrides are in the development log. One is an AI mock-up that put a food-covered pizza box in the garbage: Calgary composts it.
 
-MIT, see [LICENSE](LICENSE). Character and artwork were generated for this project; see `docs/ASSETS.md`.
+## Accuracy, safety and privacy
+
+- Every rule was checked against City of Calgary residential guidance. Sources and dates are in [docs/SOURCES.md](docs/SOURCES.md). Rules change, so re-check before reusing the game elsewhere.
+- No ads, no purchases, no accounts, no tracking, no analytics, and no live AI calls.
+- The "watch a demo ad" button and the classroom screens are **demonstrations** of planned features. They do nothing behind the scenes.
+- An independent student project, **not affiliated with or endorsed by the City of Calgary**.
+
+## Team
+
+Alexia Anderson · Katya Bondareva · Alexa DeFosse · Emily Hyde · Anaya Taylor · Sophia Blazio Tobar
+
+ENTI 333 (L01), Haskayne School of Business, University of Calgary, Fall 2026.
+
+## Licence and credits
+
+- **Code:** MIT. See [LICENSE](LICENSE).
+- **Artwork:** generated for this project with ChatGPT image generation; see [docs/ASSETS.md](docs/ASSETS.md).
+- **Voices and sound effects** (`public/assets/audio/`): created with [ElevenLabs](https://elevenlabs.io) on a free, non-commercial plan. Rocco is voiced with "Gus – Natural Goofy Best Friend" and Ms Hazel with "Paige – Engaging Narrator" from the ElevenLabs Voice Library. **This audio is not covered by the MIT licence** and may only be used non-commercially.
