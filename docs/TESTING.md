@@ -1,6 +1,6 @@
 # Testing
 
-## Automated (`npm test`, Node's built-in runner, 19 tests)
+## Automated (`npm test`, Node's built-in runner, 34 tests)
 
 - **Data:** 16 unique items, every source on `calgary.ca`, every asset file exists, bin balance (9 blue / 4 green / 2 black / 1 drop-off), boss item last.
 - **Engine:** perfect round = 1600 points and ends after the last feedback; all-wrong round scores 0; retry keeps the item and never awards correction points; shuffle preserves all items; ranks.
@@ -8,6 +8,9 @@
 - **Closet:** outfit normalisation, equip/unequip, avatar markup.
 - **Wallet:** coins earned at 10 per correct answer, buying deducts once and unlocks, packs add coins, grown-up gate asks a sum.
 - **Levels:** 5 / 5 / 6 and index→level mapping.
+- **Campaign:** each level is its own game; first attempts recorded once; honest stars, unlocks and new-best bonus; coins can cover the whole closet; achievements reachable; hints never name the cart; every wrong choice has consequence art.
+- **Level replay:** replaying a level keeps earlier scores and replaces only the replayed answers.
+- **Flow + narration:** screen flow helpers, and read-aloud only ever plays the recorded Rocco and Ms Hazel files (never the browser's robot voice).
 
 ## Browser (headless Chrome via Playwright, run on every change)
 

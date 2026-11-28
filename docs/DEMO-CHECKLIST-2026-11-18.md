@@ -1,6 +1,5 @@
 # Demo integration — November 18
 
-Active project: /Users/anayataylor/Projects/TrashPandaAcademy
 Preview: http://localhost:4180/
 
 Implemented and checked:

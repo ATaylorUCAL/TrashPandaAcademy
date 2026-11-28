@@ -1,7 +1,6 @@
 TRASH PANDA ACADEMY — NOVEMBER 23 MORNING HANDOFF
 
 CURRENT BUILD
-Project: /Users/anayataylor/Projects/TrashPandaAcademy
 Preview: http://localhost:4180/
 Start if needed: run `node server.mjs` from the project directory.
 This is the current Nov20 build with the Nov23 flow changes applied. Prior fixes were preserved. No deployment or external services were added.
