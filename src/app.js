@@ -5,7 +5,9 @@ import {stopMusic} from './game/audio.js';
 import {warmImages} from './game/preload.js';
 const startMusic = () => {}; // music removed (Nov 24): the generated tune sounded bad
 import {createCampaign,normalizeProgress,finishStage,unlocked,heartsLeft,recordAchievement,hintFor,COINS_PER_CORRECT,ACHIEVEMENT_GOALS} from './game/campaign.js';
-import {heartsPill,coinCounter,consequenceView,gameOver,endingView,endingBeats} from './components/campaign.js';
+import {heartsPill,coinCounter,consequenceView,gameOver,endingView,endingBeats,managerJoke} from './components/campaign.js';
+import {sfx,sfxEnabled,preloadSfx} from './game/sfx.js';
+import {TUTORIAL_LINE,ALMOST_LINE} from './data/lines.js';
 import { questions } from './data/questions.js';
 import { createGame, answer, advance, retry } from './game/engine.js';
 import { welcome, play, results, iconButton, story, storyBeats, levelComplete } from './components/views.js';
@@ -23,7 +25,7 @@ const storyKey = 'tpa-story-seen-v1', scoreKey = 'tpa-illustrated-best-v2', wall
 let progress = normalizeProgress(read(progressKey, null));
 let wallet = normalizeWallet(read(walletKey, null));
 let outfit = normalizeOutfit(read(outfitKey, null));
-let music = false, sound = store.get('tpa-sound-v1') === '1', storySeen = store.get(storyKey) === '1';
+let music = false, sound = store.get('tpa-sound-v1') !== '0', storySeen = store.get(storyKey) === '1';
 let best = Math.max(0, Math.min(questions.length * 100, Number(store.get(scoreKey)) || 0));
 let state = null, practice = false, screen = 'home', storyStep = 0, endingStep = 0, levelInfo = null, pendingGate = null, audio;
 
@@ -41,7 +43,14 @@ const dressed = () => ({...outfit, badge: progress.badge});
 function canChoose() { return !matchMedia('(orientation: portrait)').matches && screen === 'game' && state?.phase === 'question' && !modal.open; }
 const clearDrag = attachDrag(main, {canDrag: canChoose, onDrop: bin => choose(bin, true), announce});
 
-function render() { stopReading(); clearDrag(); announce(''); renderScreen(); if (new URLSearchParams(location.search).has('design')) applyLayout(main); }
+let lineKey = null;
+function render() { clearDrag(); announce(''); renderScreen(); if (new URLSearchParams(location.search).has('design')) applyLayout(main); autoVoice(); }
+function autoVoice() { // each new line is read once, in Rocco's or Ms Hazel's voice
+  const line = currentLine(), key = line ? line.join('|') : null;
+  if (key === lineKey) return;
+  lineKey = key; stopReading();
+  if (line && sound) setTimeout(() => { if (lineKey === key && !modal.open) readAloud(...line); }, screen === 'story' || screen === 'ending' ? 450 : 250);
+}
 function renderScreen() {
   main.innerHTML =
     screen === 'home' ? welcome(best, dressed()) :
@@ -64,7 +73,7 @@ let turning = false;
 function pageTurn(next) {
   const cur = main.querySelector('.story-screen, .ending-screen');
   if (!cur || turning || matchMedia('(prefers-reduced-motion: reduce)').matches) { next(); return; }
-  turning = true; cur.classList.add('page-out');
+  turning = true; cur.classList.add('page-out'); sfx('page', .55);
   setTimeout(() => { turning = false; next(); main.querySelector('.story-screen, .ending-screen')?.classList.add('page-in'); }, 380);
 }
 let zooming = false;
@@ -92,34 +101,23 @@ function startLevel(level) {
 }
 function startPractice(items) { screen = 'game'; practice = true; state = createGame(items); render(); focus('#item-title'); }
 
-function tone(correct) {
-  if (!sound) return;
-  try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-    const t = audio.currentTime;
-    [correct ? 523 : 330, correct ? 659 : 392].forEach((f, i) => {
-      const osc = audio.createOscillator(), gain = audio.createGain(); osc.connect(gain); gain.connect(audio.destination); osc.frequency.value = f;
-      gain.gain.setValueAtTime(0, t + i * .13); gain.gain.linearRampToValueAtTime(.06, t + i * .13 + .02); gain.gain.exponentialRampToValueAtTime(.001, t + i * .13 + .22);
-      osc.start(t + i * .13); osc.stop(t + i * .13 + .23);
-    });
-  } catch {}
-}
+function tone(correct) { sfx('drop', .5); sfx(correct ? 'correct' : 'wrong', .6, 140); }
 
 function choose(bin, dragged = false) {
   if (!canChoose()) return;
   if (state.tutorial) { // practice: a wrong bin just gets a gentle nudge, no hearts, no coins
     const q = state.items[state.index];
-    if (bin !== q.bin) { tone(false); state = {...state, tutorialMsg: 'Almost! Try the glowing green bin.'}; render(); focus('#item-title'); speak(state.tutorialMsg); return; }
-    state = {...answer(state, bin), tutorial: true}; tone(true); render(); focus('#feedback'); speak('Yes! ' + kid(q)[2]); return;
+    if (bin !== q.bin) { tone(false); state = {...state, tutorialMsg: ALMOST_LINE}; render(); focus('#item-title'); return; }
+    state = {...answer(state, bin), tutorial: true}; tone(true); render(); focus('#feedback'); return;
   }
   const next = answer(state, bin);
   if (next === state) return;
   state = next; tone(state.lastAttempt.correct);
   const q = state.items[state.index];
   if (state.campaign && state.lastAttempt.earned) {   // 10 coins for every first-try correct sort
-    wallet = {...wallet, coins: wallet.coins + COINS_PER_CORRECT}; state.coinsEarned += COINS_PER_CORRECT; saveWallet();
+    wallet = {...wallet, coins: wallet.coins + COINS_PER_CORRECT}; state.coinsEarned += COINS_PER_CORRECT; saveWallet(); sfx('coin', .5, 600);
   }
-  if (state.lastAttempt.correct) state.hintFor = null;
+  if (state.lastAttempt.correct) state.hintFor = null; else if (state.campaign) sfx('heart', .5, 650);
   const result = recordAchievement(progress, q, state.lastAttempt.correct);
   progress = result.progress; saveProgress();
   result.earned.forEach((id, i) => setTimeout(() => showAchievement(id), 600 + i * 4200));
@@ -145,6 +143,7 @@ function finishLevel() {
   best = Math.max(best, state.score); store.set(scoreKey, String(best));
   levelInfo = {level, right, total, stars: r.stars, passed: r.passed, coins: state.coinsEarned + r.bonus, newBest: r.newBest};
   screen = 'levelup';
+  if (r.passed) { sfx('win', .55, 250); for (let i = 0; i < r.stars; i++) sfx('star', .5, 900 + i * 450); } else sfx('wrong', .5, 250);
 }
 
 /* ---------------------------------------------------------------- Popups
@@ -162,7 +161,7 @@ modal.close = function () {
   nativeClose.call(this); this.innerHTML = ''; this.className = ''; window.scrollTo(0, 0);
 };
 function openModal(content) {
-  stopReading(); clearDrag();
+  stopReading(); lineKey = null; clearDrag(); sfx('popup', .45);
   const art = content.includes('pz-panel');
   const swap = modal.open;
   modal.className = art ? 'pz-modal' : 'text-modal';
@@ -170,15 +169,15 @@ function openModal(content) {
   if (!swap) modal.showModal(); else modal.firstElementChild?.classList.add('pz-swap');
 }
 function showAchievement(id) {
+  sfx('star', .5);
   const holder = document.createElement('div'); holder.innerHTML = toast(id);
   const el = holder.firstElementChild; document.body.append(el); setTimeout(() => el.remove(), 3800);
 }
-const TUTORIAL_LINE = 'This apple core is a food scrap. Watch Rocco, then drag it to the glowing green bin!';
 function showTutorial(){
   if(modal.open)modal.close();
   screen='game'; practice=false;
   state={...createGame(questions.filter(q=>q.id==='apple')),tutorial:true,tutorialMsg:''};
-  render(); focus('#item-title'); demo(); speak(TUTORIAL_LINE);
+  render(); focus('#item-title'); demo();
 }
 function demo(){ // the item glides to the right bin and back, so kids see the move once
   const item=main.querySelector('#sorting-item'),bin=main.querySelector('.tutorial-target');if(!item||!bin)return;
@@ -186,8 +185,18 @@ function demo(){ // the item glides to the right bin and back, so kids see the m
   item.style.setProperty('--dx',`${b.left+b.width/2-(a.left+a.width/2)}px`);item.style.setProperty('--dy',`${b.top+b.height*.3-(a.top+a.height/2)}px`);
   item.classList.remove('demo-move');void item.offsetWidth;item.classList.add('demo-move');
 }
-function speak(text){if(!readAloud(text)){announce('A local English voice is unavailable. Follow the pictures and highlighted bin.');if(!document.querySelector('.voice-notice')){const n=document.createElement('p');n.className='voice-notice';n.textContent='Voice unavailable. Follow the pictures.';main.append(n);setTimeout(()=>n.remove(),5000);}}}
-function speakCurrent(){if(state?.tutorial&&state.phase==='question'){speak(state.tutorialMsg||TUTORIAL_LINE);return;}if(screen==='story'){speak(storyBeats[storyStep].text);return;}if(screen==='ending'){speak(endingBeats[endingStep][2]);return;}if(state){const q=state.items[state.index],t=kid(q);speak(state.phase==='feedback'?t[2]:`${t[0]}. ${t[1]} Where does it go?`);}}
+function speak(who, text) { if (!readAloud(who, text)) announce(text); }
+function currentLine() {
+  if (screen === 'story') return ['hazel', storyBeats[storyStep].text];
+  if (screen === 'ending') return [endingStep === 0 ? 'hazel' : 'rocco', endingBeats[endingStep][2]];
+  if (screen !== 'game' || !state || !state.items) return null;
+  const q = state.items[state.index]; if (!q) return null; const t = kid(q);
+  if (state.tutorial) return state.phase === 'question' ? ['hazel', state.tutorialMsg || TUTORIAL_LINE] : state.phase === 'feedback' ? ['rocco', 'Yes! ' + t[2]] : null;
+  if (state.phase === 'question') return ['rocco', `${t[0]}. ${t[1]} Where does it go?`];
+  if (state.phase === 'feedback') return state.lastAttempt.correct ? ['rocco', t[2]] : ['hazel', `Hold up, Rocco! ${managerJoke(q.bin)} ${t[2]}`];
+  return null;
+}
+function speakCurrent() { const line = currentLine(); if (line) speak(...line); }
 function settings() { openModal(settingsPanel(music, sound)); }
 
 /* Grown-up gate: shop, demo ad and outside links. A new question every attempt. */
@@ -214,6 +223,7 @@ function handle(e) {
   const button = e.target.closest('button');
   if (!button || button.disabled) return;
   const d = button.dataset;
+  if (!d.bin && !d.accessory && !d.buy && !['listen', 'story-next', 'ending-next'].includes(d.action)) sfx('tap', .4);
   if (d.learningPack) {
     if (d.learningPack === 'clean') zoomIntoClean(() => { if (!storySeen) { storyStep = 0; screen = 'story'; state = null; render(); focus('#story-title'); } else if (store.get('tpa-tutorial-v2') !== '1') showTutorial(); else openMap(); });
     else openModal(packPopup(d.learningPack));
@@ -228,10 +238,10 @@ function handle(e) {
   if (d.level !== undefined) { if (!button.getAttribute('aria-disabled')) startLevel(Number(d.level)); return; }
   if (d.link) { askGrownUp('link', d.link); return; }
   if (d.badge !== undefined) { const n = Number(d.badge); if (d.badge === 'none' || progress.completed.includes(n)) { progress.badge = d.badge === 'none' ? null : n; saveProgress(); render(); } return; }
-  if (d.accessory) { outfit = selectAccessory(outfit, d.accessory); saveOutfit(); render(); focus(`[data-accessory="${d.accessory}"]`); announce('Outfit updated.'); return; }
+  if (d.accessory) { outfit = selectAccessory(outfit, d.accessory); saveOutfit(); sfx('equip', .5); render(); focus(`[data-accessory="${d.accessory}"]`); announce('Outfit updated.'); return; }
   if (d.buy) {
     const id = d.buy;
-    if (canBuy(wallet, id)) { wallet = buy(wallet, id); saveWallet(); outfit = selectAccessory(outfit, id); saveOutfit(); render(); announce('Bought and equipped.'); focus(`[data-accessory="${id}"]`); }
+    if (canBuy(wallet, id)) { wallet = buy(wallet, id); saveWallet(); outfit = selectAccessory(outfit, id); saveOutfit(); sfx('coin', .5); sfx('equip', .5, 250); render(); announce('Bought and equipped.'); focus(`[data-accessory="${id}"]`); }
     else openModal(insufficientPanel(prices[id], wallet.coins));
     return;
   }
@@ -280,7 +290,7 @@ function handle(e) {
     case 'settings': settings(); break;
     case 'settings-default': music = false; sound = false; store.set('tpa-music-v1', '0'); store.set('tpa-sound-v1', '0'); stopMusic(); settings(); break;
     case 'music': music = !music; store.set('tpa-music-v1', music ? '1' : '0'); music ? startMusic() : stopMusic(); settings(); break;
-    case 'sound': sound = !sound; store.set('tpa-sound-v1', sound ? '1' : '0'); settings(); if (sound) tone(true); break;
+    case 'sound': sound = !sound; store.set('tpa-sound-v1', sound ? '1' : '0'); if (!sound) stopReading(); settings(); if (sound) sfx('correct', .6); break;
     case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => announce('Fullscreen is unavailable in this browser.')); break;
     case 'story-next': pageTurn(() => { storyStep = Math.min(storyBeats.length - 1, storyStep + 1); render(); focus('#story-title'); }); break;
     case 'story-skip': case 'story-done': storySeen = true; store.set(storyKey, '1'); showTutorial(); break;
@@ -293,6 +303,7 @@ function handle(e) {
       modal.close(); screen = 'home'; state = null; render(); break;
   }
 }
+sfxEnabled(() => sound); preloadSfx();
 main.addEventListener('click', handle);
 modal.addEventListener('click', handle);
 modal.addEventListener('submit', e => {

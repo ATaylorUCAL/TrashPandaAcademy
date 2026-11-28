@@ -5,7 +5,7 @@ import {academyMenu,cleanTownMap,packPopup,kid,packs,adultPanel,teacherPanel} fr
 import {questions} from '../src/data/questions.js';
 import {createCampaign,normalizeProgress,finishStage} from '../src/game/campaign.js';
 import {answer,retry,advance} from '../src/game/engine.js';
-import {readAloud,stopReading} from '../src/game/narration.js';
+import {readAloud,stopReading,voiceFor} from '../src/game/narration.js';
 
 test('Academy exposes one playable pack and honest future previews',()=>{
  assert.equal(packs.filter(p=>p.status==='Play free').length,1);
@@ -37,17 +37,14 @@ test('a struggling child can correct every item without gaining a false pass',()
  assert.equal(s.phase,'results');assert.equal(s.answers.length,5);
  assert.equal(finishStage(normalizeProgress(null),0,0).passed,false);
 });
-test('read-aloud uses local English only and does not use remote voices',()=>{
- const oldSynth=globalThis.speechSynthesis,oldUtterance=globalThis.SpeechSynthesisUtterance;
+test('read-aloud plays only the recorded Rocco and Ms Hazel files, never a robot voice',()=>{
+ const oldSynth=globalThis.speechSynthesis;let robot=0;
  try{
-  let spoken=null,cancelled=0;
-  globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
-  globalThis.speechSynthesis={getVoices:()=>[{localService:false,lang:'en-US'}],cancel:()=>cancelled++,speak:s=>spoken=s};
-  assert.equal(readAloud('Hi Rocco'),false);assert.equal(spoken,null);
-  globalThis.speechSynthesis.getVoices=()=>[{localService:true,lang:'en-CA'}];
-  assert.equal(readAloud('Hi Rocco'),true);assert.equal(spoken.text,'Hi Rocco');assert.equal(spoken.lang,'en-CA');
-  stopReading();assert.equal(cancelled,2);
- }finally{globalThis.speechSynthesis=oldSynth;globalThis.SpeechSynthesisUtterance=oldUtterance;}
+  globalThis.speechSynthesis={getVoices:()=>[{localService:true,lang:'en-CA'}],cancel(){},speak:()=>robot++};
+  assert.equal(readAloud('rocco','A line nobody recorded'),false);
+  assert.equal(voiceFor('rocco','A line nobody recorded'),null);
+  stopReading();assert.equal(robot,0);
+ }finally{globalThis.speechSynthesis=oldSynth;}
 });
 
 test('classroom setup never shows the leaderboard until the last step',async()=>{
